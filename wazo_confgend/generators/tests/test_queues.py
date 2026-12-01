@@ -1,9 +1,12 @@
-# Copyright 2012-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2012-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
+import io
 import unittest
 from unittest.mock import Mock, patch
+
+from hamcrest import assert_that, has_item, is_not, starts_with
 
 from wazo_confgend.generators.queues import QueuesConf
 from wazo_confgend.generators.tests.util import assert_generates_config
@@ -83,3 +86,22 @@ class TestQueuesConf(unittest.TestCase):
         find_queue_members_settings.assert_called_once_with(
             'grp-supertenant-42f6b00e-0181-427b-b885-cf0b95893762'
         )
+
+    @patch(
+        'xivo_dao.asterisk_conf_dao.find_queue_general_settings', Mock(return_value=[])
+    )
+    @patch(
+        'xivo_dao.asterisk_conf_dao.find_queue_members_settings', Mock(return_value=[])
+    )
+    @patch('xivo_dao.asterisk_conf_dao.find_queue_settings')
+    def test_queue_label_on_one_line(self, find_queue_settings):
+        find_queue_settings.return_value = [
+            {'name': 'q1', 'label': 'Sales\nextra = line', 'wrapuptime': 0}
+        ]
+        output = io.StringIO()
+
+        self.queues_conf.generate(output)
+
+        lines = output.getvalue().split('\n')
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('; Salesextra = line'))

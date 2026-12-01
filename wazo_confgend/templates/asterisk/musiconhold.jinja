@@ -5,7 +5,7 @@ directory = /var/lib/asterisk/moh/default
 [{{ moh.name }}]
 mode = {{ moh.mode }}
 {% if moh.mode == 'custom' -%}
-application = {{ moh.application }}
+application = {{ moh.application | oneline }}
 {% else -%}
 directory = {{ base_directory }}/{{ moh.name }}
 {%- endif %}

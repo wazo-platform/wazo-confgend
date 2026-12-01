@@ -1,10 +1,11 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import unittest
 from io import StringIO
 from unittest.mock import Mock
 
+from hamcrest import assert_that, has_item, is_not, starts_with
 from xivo_dao.alchemy.conference import Conference
 
 from wazo_confgend.generators.tests.util import assert_config_equal
@@ -112,3 +113,27 @@ class TestConfBridgeConf(unittest.TestCase):
         0 = admin_toggle_mute_participants
         ''',
         )
+
+    def test_gen_user_profile_on_one_line(self):
+        conferences = [
+            Conference(
+                id=1,
+                admin_pin='1234',
+                music_on_hold='c\nextra = line',
+                quiet_join_leave=False,
+                announce_join_leave=False,
+                announce_user_count=False,
+                announce_only_user=False,
+            ),
+        ]
+        self.confbridge_conf._gen_user_profile(conferences, self.output)
+
+        lines = self.output.getvalue().split('\n')
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('music_on_hold_class = cextra = line'))
+
+    def test_gen_meeting_config(self):
+        self.confbridge_conf._gen_meeting_config(self.output)
+
+        lines = self.output.getvalue().split('\n')
+        assert_that(lines, has_item('[wazo-meeting-bridge-profile]'))

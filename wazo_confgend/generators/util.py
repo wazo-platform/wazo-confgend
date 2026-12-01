@@ -1,28 +1,41 @@
-# Copyright 2011-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
+
+import re
+
+CONTROL_CHARACTERS = re.compile(r'[\x00-\x1f\x7f-\x9f]')
+
+
+def strip_control_characters(value):
+    if isinstance(value, str):
+        return CONTROL_CHARACTERS.sub('', value)
+    return value
 
 
 def format_ast_comment(comment):
-    return f'; {comment}'
+    return f'; {strip_control_characters(comment)}'
 
 
 def format_ast_section(name):
-    return f'[{name}]'
+    return f'[{strip_control_characters(name)}]'
 
 
 def format_ast_section_tpl(name):
-    return f'[{name}](!)'
+    return f'[{strip_control_characters(name)}](!)'
 
 
 def format_ast_section_using_tpl(name, tpl_name):
-    return f'[{name}]({tpl_name})'
+    name = strip_control_characters(name)
+    return f'[{name}]({strip_control_characters(tpl_name)})'
 
 
 def format_ast_option(name, value):
+    name, value = strip_control_characters(name), strip_control_characters(value)
     return f'{name} = {value}'.strip()
 
 
 def format_ast_object_option(name, value):
+    name, value = strip_control_characters(name), strip_control_characters(value)
     return f'{name} => {value}'.strip()
 
 
