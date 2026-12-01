@@ -120,6 +120,28 @@ class TestIVRTemplate(TestCase):
             assert_that(lines, is_not(has_item(starts_with('extra'))), sound)
             assert_that(lines, has_item(contains_string('(mextra = line)')), sound)
 
+    def test_ivr_destinations_and_exten_on_one_line(self):
+        destination = {'gosub_args': 'x\nextra = line'}
+        ivr = {
+            'id': 42,
+            'choices': [{'destination': destination, 'exten': '1\nextra = line'}],
+            'timeout_destination': destination,
+            'invalid_destination': destination,
+            'abort_destination': destination,
+        }
+
+        lines = self.template.dump({'ivr': ivr}).split('\n')
+
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(
+            lines,
+            has_item('same  =   n,Gosub(forward,s,1(xextra = line))'),
+        )
+        assert_that(
+            lines,
+            has_item('exten = 1extra = line,n,Gosub(forward,s,1(xextra = line))'),
+        )
+
     def test_ivr_integers_render_as_before(self):
         ivr = {'id': 42, 'timeout': 5, 'menu_sound': 'menu'}
 
