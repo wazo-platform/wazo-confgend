@@ -1,4 +1,4 @@
-# Copyright 2012-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2012-2026 The Wazo Authors  (see the AUTHORS file)
 # Copyright (C) 2016 Proformatique Inc.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,7 +7,7 @@ import textwrap
 import unittest
 from unittest.mock import Mock, patch
 
-from hamcrest import assert_that, equal_to
+from hamcrest import assert_that, equal_to, has_item, is_not, starts_with
 from xivo_dao.alchemy.voicemail import Voicemail
 
 from wazo_confgend.generators.tests.util import assert_generates_config
@@ -158,6 +158,41 @@ class TestVoicemailGenerator(unittest.TestCase):
 
         output = generator.generate()
         assert_that(output, equal_to(expected))
+
+    def test_given_voicemail_with_line_breaks_when_generating_then_one_line(self):
+        generator = VoicemailGenerator(
+            [
+                Voicemail(
+                    name='x\ny',
+                    number='1000',
+                    context='default',
+                    email='x\ny',
+                    pager='x\ny',
+                    options=[['k\nextra = line', 'v']],
+                ),
+            ]
+        )
+
+        expected = textwrap.dedent(
+            """\
+            [default]
+            1000 => ,xy,xy,xy,deletevoicemail=no|kextra = line=v
+
+            """
+        )
+
+        output = generator.generate()
+        assert_that(output, equal_to(expected))
+        assert_that(output.split('\n'), is_not(has_item(starts_with('extra'))))
+
+    def test_given_context_with_line_break_when_generating_then_one_line(self):
+        generator = VoicemailGenerator(
+            [Voicemail(name='n', number='1000', context='c\nextra = line', options=[])]
+        )
+
+        output = generator.generate()
+
+        assert_that(output.split('\n')[0], equal_to('[cextra = line]'))
 
 
 class TestVoicemailConf(unittest.TestCase):

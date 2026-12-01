@@ -6,6 +6,7 @@ from collections import namedtuple
 from io import StringIO
 from unittest.mock import patch
 
+from hamcrest import assert_that, has_item, is_not, starts_with
 from xivo_dao.alchemy.pjsip_transport import PJSIPTransport
 
 from wazo_confgend.generators.tests.util import assert_config_equal
@@ -331,3 +332,48 @@ class TestPJSIPConfGenerator(unittest.TestCase):
                     label_1=label_1, name_1=name_1
                 ),
             )
+
+    def test_generate_lines_on_one_line(self):
+        output = StringIO()
+        with patch('wazo_confgend.plugins.pjsip_conf.asterisk_conf_dao') as dao:
+            dao.find_sip_user_settings.return_value = [
+                {
+                    'name': 'abcdef',
+                    'label': 'Sales\nextra = line',
+                    'endpoint_section_options': [
+                        ['type', 'endpoint'],
+                        ['callerid', 'a\nextra = line'],
+                    ],
+                },
+            ]
+
+            self.generator.generate_lines(output)
+
+        lines = output.getvalue().split('\n')
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('; Salesextra = line'))
+        assert_that(lines, has_item('callerid = aextra = line'))
+
+    def test_generate_meeting_guests_on_one_line(self):
+        output = StringIO()
+        with patch('wazo_confgend.plugins.pjsip_conf.asterisk_conf_dao') as dao:
+            dao.find_sip_meeting_guests_settings.return_value = [
+                {
+                    'name': 'abcdef',
+                    'label': 'guest',
+                    'endpoint_section_options': [
+                        ['type', 'endpoint'],
+                        ['set_var', 'WAZO_MEETING_NAME=M\nextra = line'],
+                        ['set_var', '__WAZO_RECORDING_START_SOUND=s\nextra = line'],
+                    ],
+                },
+            ]
+
+            self.generator.generate_meeting_guests(output)
+
+        lines = output.getvalue().split('\n')
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('set_var = WAZO_MEETING_NAME=Mextra = line'))
+        assert_that(
+            lines, has_item('set_var = __WAZO_RECORDING_START_SOUND=sextra = line')
+        )

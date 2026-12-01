@@ -1,4 +1,4 @@
-# Copyright 2016-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -7,6 +7,7 @@ from io import StringIO
 from xivo_dao.resources.asterisk_file import dao as asterisk_file_dao
 from xivo_dao.resources.conference import dao as conference_dao
 
+from ..generators.util import strip_control_characters
 from ..helpers.asterisk import AsteriskFileGenerator
 
 
@@ -44,18 +45,18 @@ class _ConfBridgeConf:
     def _gen_bridge_profile(self, conferences, output):
         for row in conferences:
             for line in self._format_bridge_profile(row):
-                output.write(f'{line}\n')
+                output.write(f'{strip_control_characters(line)}\n')
             output.write('\n')
 
     def _gen_user_profile(self, conferences, output):
         for row in conferences:
             for line in self._format_user_profile(row):
-                output.write(f'{line}\n')
+                output.write(f'{strip_control_characters(line)}\n')
             output.write('\n')
 
             if row.admin_pin:
                 for line in self._format_admin_profile(row):
-                    output.write(f'{line}\n')
+                    output.write(f'{strip_control_characters(line)}\n')
             output.write('\n')
 
     def _format_bridge_profile(self, row):
@@ -84,11 +85,11 @@ class _ConfBridgeConf:
 
     def _gen_default_menu(self, output):
         for line in self._gen_default_user_menu():
-            output.write(f'{line}\n')
+            output.write(f'{strip_control_characters(line)}\n')
 
         output.write('\n')
         for line in self._gen_default_admin_menu():
-            output.write(f'{line}\n')
+            output.write(f'{strip_control_characters(line)}\n')
 
     def _gen_default_user_menu(self):
         yield '[wazo-default-user-menu]'
@@ -139,7 +140,7 @@ class _ConfBridgeConf:
 
     def _gen_meeting_config(self, output):
         for line in self._gen_default_meeting_config():
-            output.write(f'{line}\n')
+            output.write(f'{strip_control_characters(line)}\n')
 
     def _gen_default_meeting_config(self):
         yield '[wazo-meeting-bridge-profile]'

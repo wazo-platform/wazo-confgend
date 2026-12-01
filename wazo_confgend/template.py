@@ -1,8 +1,10 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader
+
+from wazo_confgend.generators.util import strip_control_characters
 
 
 def new_template_helper():
@@ -18,6 +20,7 @@ def new_template_helper():
 class TemplateHelper:
     def __init__(self, loader):
         self._env = Environment(loader=loader)
+        self._env.filters['oneline'] = strip_control_characters
 
     def get_template(self, name):
         filename = f'{name}.jinja'

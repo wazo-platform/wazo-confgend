@@ -1,4 +1,4 @@
-# Copyright 2011-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -7,7 +7,7 @@ import itertools
 from xivo_dao import asterisk_conf_dao
 from xivo_dao.resources.voicemail import dao as voicemail_dao
 
-from wazo_confgend.generators.util import AsteriskFileWriter
+from wazo_confgend.generators.util import AsteriskFileWriter, strip_control_characters
 
 
 class VoicemailGenerator:
@@ -31,7 +31,7 @@ class VoicemailGenerator:
         return itertools.groupby(self._voicemails, lambda v: v.context)
 
     def format_context(self, context):
-        return f'[{context}]'
+        return f'[{strip_control_characters(context)}]'
 
     def format_voicemails(self, voicemails):
         return '\n'.join(self.format_voicemail(v) for v in voicemails)
@@ -47,7 +47,7 @@ class VoicemailGenerator:
 
         line = ','.join(parts)
 
-        return f'{voicemail.number} => {line}'
+        return strip_control_characters(f'{voicemail.number} => {line}')
 
     def format_options(self, voicemail):
         options = []
