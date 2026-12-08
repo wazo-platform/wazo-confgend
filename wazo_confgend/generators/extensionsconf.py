@@ -8,7 +8,7 @@ from xivo import xivo_helpers
 from xivo_dao import asterisk_conf_dao
 from xivo_dao.resources.ivr import dao as ivr_dao
 
-from wazo_confgend.generators.util import AsteriskFileWriter
+from wazo_confgend.generators.util import AsteriskFileWriter, strip_control_characters
 from wazo_confgend.helpers.asterisk import asterisk_parser
 
 logger = logging.getLogger(__name__)
@@ -245,11 +245,11 @@ class ExtensionsConf:
     def _generate_global_hints(self, output):
         output.write('[usersharedlines]\n')
         for line in self.hint_generator.generate_global_hints():
-            output.write(f'{line}\n')
+            output.write(f'{strip_control_characters(line)}\n')
 
     def _generate_hints(self, context, output):
         for line in self.hint_generator.generate(context):
-            output.write(f'{line}\n')
+            output.write(f'{strip_control_characters(line)}\n')
 
     def _generate_ivr(self, output):
         for ivr in ivr_dao.find_all_by():

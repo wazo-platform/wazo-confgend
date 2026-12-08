@@ -136,6 +136,22 @@ class TestExtensionsConf(unittest.TestCase):
         for hint in hints:
             self.assertTrue(hint in self.output.getvalue())
 
+    def test_generate_hints_one_line_each(self):
+        self.hint_generator.generate.return_value = ['exten = 1000,hint,SIP/abc\n']
+        self.hint_generator.generate_global_hints.return_value = [
+            'exten = 1001,hint,SIP/def\r\n'
+        ]
+
+        self.extensionsconf._generate_hints('context', self.output)
+        self.extensionsconf._generate_global_hints(self.output)
+
+        self.assertEqual(
+            self.output.getvalue(),
+            'exten = 1000,hint,SIP/abc\n'
+            '[usersharedlines]\n'
+            'exten = 1001,hint,SIP/def\n',
+        )
+
     @patch('wazo_confgend.generators.extensionsconf.ivr_dao')
     def test_generate_ivrs(self, mock_ivr_dao):
         ivr = IVR(id=42, name='foo', menu_sound='héllo-world')
