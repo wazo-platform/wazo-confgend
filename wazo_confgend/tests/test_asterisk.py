@@ -1,9 +1,11 @@
-# Copyright 2011-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
 import unittest
 from unittest.mock import Mock, patch
+
+from hamcrest import assert_that, has_item, is_not, starts_with
 
 from wazo_confgend.asterisk import AsteriskFrontend
 from wazo_confgend.generators.tests.util import assert_config_equal
@@ -50,3 +52,14 @@ class Test(unittest.TestCase):
             """,
         )
         find_queue_skillrule_settings.assert_called_once_with()
+
+    @patch('xivo_dao.asterisk_conf_dao.find_queue_skillrule_settings')
+    def test_queueskillrules_conf_on_one_line(self, find_queue_skillrule_settings):
+        find_queue_skillrule_settings.return_value = [
+            {'id': 1, 'name': 'r', 'rule': 'a\nextra = line;b'},
+        ]
+
+        lines = self.asteriskFrontEnd.queueskillrules_conf().split('\n')
+
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('rule = aextra = line'))

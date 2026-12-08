@@ -2,10 +2,10 @@
 exten = s,1,Set(IVR_COUNTER=0)
 same  =   n,Gosub(xivo-pickup,0,1)
 {% if ivr.greeting_sound -%}
-same  =   n,Background({{ ivr.greeting_sound }})
+same  =   n,Background({{ ivr.greeting_sound | oneline }})
 {% endif -%}
 same  =   n(start),Set(IVR_COUNTER=$[${IVR_COUNTER} + 1])
-same  =   n,Background({{ ivr.menu_sound }})
+same  =   n,Background({{ ivr.menu_sound | oneline }})
 {% if ivr.timeout -%}
 same  =   n,WaitExten({{ ivr.timeout }})
 {% else -%}
@@ -13,14 +13,14 @@ same  =   n,Goto(t,1)
 {%- endif %}
 
 {% for choice in ivr.choices %}
-exten = {{ choice.exten }},1,CELGenUserEvent(WAZO_IVR_CHOICE, {"id":{{ ivr.id }},"exten":"{{ choice.exten }}"})
-exten = {{ choice.exten }},n,Gosub(forward,s,1({{ choice.destination.gosub_args | replace(";", "\;") }}))
+exten = {{ choice.exten | oneline }},1,CELGenUserEvent(WAZO_IVR_CHOICE, {"id":{{ ivr.id }},"exten":"{{ choice.exten | oneline }}"})
+exten = {{ choice.exten | oneline }},n,Gosub(forward,s,1({{ choice.destination.gosub_args | oneline | replace(";", "\;") }}))
 same  =   n,Hangup()
 {% endfor %}
 
 exten = t,1,NoOp()
 {% if ivr.timeout_destination -%}
-same  =   n,Gosub(forward,s,1({{ ivr.timeout_destination.gosub_args | replace(";", "\;") }}))
+same  =   n,Gosub(forward,s,1({{ ivr.timeout_destination.gosub_args | oneline | replace(";", "\;") }}))
 {% else -%}
 same  =   n,GotoIf($[${IVR_COUNTER}>={{ ivr.max_tries }}]?abort,1)
 same  =   n,Goto(s,start)
@@ -28,19 +28,19 @@ same  =   n,Goto(s,start)
 
 exten = i,1,NoOp()
 {% if ivr.invalid_destination -%}
-same  =   n,Gosub(forward,s,1({{ ivr.invalid_destination.gosub_args | replace(";", "\;") }}))
+same  =   n,Gosub(forward,s,1({{ ivr.invalid_destination.gosub_args | oneline | replace(";", "\;") }}))
 {% else -%}
 same  =   n,GotoIf($[${IVR_COUNTER}>={{ ivr.max_tries }}]?abort,1)
 {% if ivr.invalid_sound -%}
-same  =   n,Playback({{ ivr.invalid_sound }})
+same  =   n,Playback({{ ivr.invalid_sound | oneline }})
 {% endif -%}
 same  =   n,Goto(s,start)
 {%- endif %}
 
 exten = abort,1,NoOp()
 {% if ivr.abort_destination -%}
-same  =   n,Gosub(forward,s,1({{ ivr.abort_destination.gosub_args | replace(";", "\;") }}))
+same  =   n,Gosub(forward,s,1({{ ivr.abort_destination.gosub_args | oneline | replace(";", "\;") }}))
 {% else -%}
-same  =   n,Playback({{ ivr.abort_sound|d('error-sorry', true) }})
+same  =   n,Playback({{ ivr.abort_sound | d('error-sorry', true) | oneline }})
 same  =   n,Hangup()
 {% endif %}

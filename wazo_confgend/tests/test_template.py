@@ -1,13 +1,19 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-import os
 from os.path import basename
 from unittest import TestCase
 
-from hamcrest import assert_that, contains_string, equal_to
-from jinja2 import PackageLoader, Template
+from hamcrest import (
+    assert_that,
+    contains_string,
+    equal_to,
+    has_item,
+    is_not,
+    starts_with,
+)
+from jinja2 import PackageLoader
 
 from ..template import TemplateHelper
 
@@ -44,22 +50,10 @@ class TestTemplateHelper(TestCase):
 
 class TestIVRTemplate(TestCase):
     def setUp(self):
-        cwd = os.path.dirname(os.path.abspath(__file__))
-        self.template_path = os.path.abspath(
-            os.path.join(
-                cwd,
-                '..',
-                'templates',
-                'asterisk',
-                'extensions',
-                'ivr.jinja',
-            ),
-        )
+        loader = PackageLoader('wazo_confgend', 'templates')
+        self.template = TemplateHelper(loader).get_template('asterisk/extensions/ivr')
 
     def test_ivr_escaping_choices_destinations(self):
-        with open(self.template_path) as f:
-            template = Template(f.read())
-
         ivr = {
             'id': 42,
             'choices': [
@@ -70,7 +64,7 @@ class TestIVRTemplate(TestCase):
             ],
         }
 
-        output = template.render(ivr=ivr)
+        output = self.template.dump({'ivr': ivr})
 
         assert_that(
             output,
@@ -78,15 +72,12 @@ class TestIVRTemplate(TestCase):
         )
 
     def test_ivr_escaping_timeout_destination(self):
-        with open(self.template_path) as f:
-            template = Template(f.read())
-
         ivr = {
             'id': 42,
             'timeout_destination': {'gosub_args': 'queue,1,5.0;2;'},
         }
 
-        output = template.render(ivr=ivr)
+        output = self.template.dump({'ivr': ivr})
 
         assert_that(
             output,
@@ -94,15 +85,12 @@ class TestIVRTemplate(TestCase):
         )
 
     def test_ivr_escaping_invalid_destination(self):
-        with open(self.template_path) as f:
-            template = Template(f.read())
-
         ivr = {
             'id': 42,
             'invalid_destination': {'gosub_args': 'queue,1,5.0;2;'},
         }
 
-        output = template.render(ivr=ivr)
+        output = self.template.dump({'ivr': ivr})
 
         assert_that(
             output,
@@ -110,17 +98,85 @@ class TestIVRTemplate(TestCase):
         )
 
     def test_ivr_escaping_abort_destination(self):
-        with open(self.template_path) as f:
-            template = Template(f.read())
-
         ivr = {
             'id': 42,
             'abort_destination': {'gosub_args': 'queue,1,5.0;2;'},
         }
 
-        output = template.render(ivr=ivr)
+        output = self.template.dump({'ivr': ivr})
 
         assert_that(
             output,
             contains_string(r'Gosub(forward,s,1(queue,1,5.0\;2\;'),
         )
+
+    def test_ivr_sounds_on_one_line(self):
+        sounds = ['greeting_sound', 'menu_sound', 'invalid_sound', 'abort_sound']
+        for sound in sounds:
+            ivr = {'id': 42, 'timeout': 5, sound: 'm\nextra = line'}
+
+            lines = self.template.dump({'ivr': ivr}).split('\n')
+
+            assert_that(lines, is_not(has_item(starts_with('extra'))), sound)
+            assert_that(lines, has_item(contains_string('(mextra = line)')), sound)
+
+    def test_ivr_destinations_and_exten_on_one_line(self):
+        destination = {'gosub_args': 'x\nextra = line'}
+        ivr = {
+            'id': 42,
+            'choices': [{'destination': destination, 'exten': '1\nextra = line'}],
+            'timeout_destination': destination,
+            'invalid_destination': destination,
+            'abort_destination': destination,
+        }
+
+        lines = self.template.dump({'ivr': ivr}).split('\n')
+
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(
+            lines,
+            has_item('same  =   n,Gosub(forward,s,1(xextra = line))'),
+        )
+        assert_that(
+            lines,
+            has_item('exten = 1extra = line,n,Gosub(forward,s,1(xextra = line))'),
+        )
+
+    def test_ivr_integers_render_as_before(self):
+        ivr = {'id': 42, 'timeout': 5, 'menu_sound': 'menu'}
+
+        lines = self.template.dump({'ivr': ivr}).split('\n')
+
+        assert_that(lines, has_item('[xivo-ivr-42]'))
+        assert_that(lines, has_item('same  =   n,WaitExten(5)'))
+        assert_that(lines, has_item('same  =   n,Background(menu)'))
+
+
+class TestMOHTemplate(TestCase):
+    def setUp(self):
+        loader = PackageLoader('wazo_confgend', 'templates')
+        self.template = TemplateHelper(loader).get_template('asterisk/musiconhold')
+
+    def test_application_on_one_line(self):
+        moh = {
+            'name': 'm',
+            'mode': 'custom',
+            'application': '/usr/bin/x\nextra = line',
+            'sort': None,
+        }
+        context = {'moh_list': [moh], 'base_directory': '/d', 'sort_map': {}}
+
+        lines = self.template.dump(context).split('\n')
+
+        assert_that(lines, is_not(has_item(starts_with('extra'))))
+        assert_that(lines, has_item('application = /usr/bin/xextra = line'))
+
+
+class TestTemplateWithoutFilter(TestCase):
+    def test_macro_lines_are_kept(self):
+        loader = PackageLoader('wazo_confgend', 'tests/templates')
+        template = TemplateHelper(loader).get_template('macro')
+
+        output = template.dump({'value': 'a\nb'})
+
+        assert_that(output, equal_to('\nline one\nline two\na\nb'))
