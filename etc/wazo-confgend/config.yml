@@ -99,10 +99,20 @@ enabled_asterisk_modules:
 # Plugins to use to generate the configuration files
 plugins:
   asterisk.confbridge.conf: wazo
-  asterisk.hep.conf: wazo
-  asterisk.musiconhold.conf: wazo
-  asterisk.modules.conf: wazo
-  asterisk.rtp.conf: wazo
-  asterisk.pjsip.conf: wazo
-  provd.network.yml: wazo
+  asterisk.extensions.conf: wazo
   asterisk.features.conf: wazo
+  asterisk.hep.conf: wazo
+  asterisk.iax.conf: wazo
+  asterisk.modules.conf: wazo
+  asterisk.musiconhold.conf: wazo
+  asterisk.pjsip.conf: wazo
+  asterisk.queues.conf: wazo
+  asterisk.queueskillrules.conf: wazo
+  asterisk.queueskills.conf: wazo
+  asterisk.res_parking.conf: wazo
+  asterisk.rtp.conf: wazo
+  asterisk.sccp.conf: wazo
+  asterisk.voicemail.conf: wazo
+  phoned.config.yml: wazo
+  provd.network.yml: wazo
+  wazo.uuid.yml: wazo
