@@ -30,6 +30,7 @@ _DEFAULT_CONFIG = {
         'phoned.config.yml': 'wazo',
         'asterisk.queueskills.conf': 'wazo',
         'asterisk.queueskillrules.conf': 'wazo',
+        'asterisk.queues.conf': 'wazo',
     },
 }
 
