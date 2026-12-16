@@ -200,8 +200,6 @@ class _ExtensionsConf:
         self._generate_extension_features(conf, xfeatures, ast_writer)
         self._generate_ivr(output)
 
-        return output.getvalue()
-
     def _generate_extension_features(self, conf, xfeatures, ast_writer):
         # XiVO features
         context = 'xivo-features'
