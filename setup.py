@@ -49,5 +49,8 @@ setup(
         'wazo_confgend.asterisk.queueskills.conf': [
             'wazo = wazo_confgend.plugins.queueskills_conf:QueueSkillsConfGenerator',
         ],
+        'wazo_confgend.asterisk.queueskillrules.conf': [
+            'wazo = wazo_confgend.plugins.queueskillrules_conf:QueueSkillRulesConfGenerator',
+        ],
     },
 )
