@@ -1,34 +1,48 @@
-# Copyright 2015-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
 import unittest
 from unittest.mock import Mock, patch
 
-from wazo_confgend.generators.res_parking import ResParkingConf
-from wazo_confgend.generators.tests.util import assert_generates_config
+from hamcrest import assert_that, contains_string
+
+from wazo_confgend.generators.tests.util import assert_config_equal
+
+from ..res_parking_conf import ResParkingConfGenerator
 
 
-class TestResParkingConf(unittest.TestCase):
-    def _new_conf(self, parking_lots=None):
-        with patch('xivo_dao.resources.parking_lot.dao.find_all_by'):
-            conf = ResParkingConf()
-            conf._parking_lots = parking_lots or []
-            return conf
+class TestResParkingConfGenerator(unittest.TestCase):
+    def setUp(self):
+        patcher = patch('xivo_dao.resources.parking_lot.dao.find_all_by')
+        self.find_all_by = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.generator = ResParkingConfGenerator({})
 
     def test_no_settings(self):
-        res_parking_conf = self._new_conf()
+        self.find_all_by.return_value = []
 
-        assert_generates_config(
-            res_parking_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [default]
             context = wazo-disabled
             ''',
         )
 
+    def test_generate_again_after_a_change(self):
+        self.find_all_by.return_value = []
+        self.generator.generate()
+        self.find_all_by.return_value = [
+            Mock(id=1, extensions=[Mock(exten='800', context='default')])
+        ]
+
+        result = self.generator.generate()
+
+        assert_that(result, contains_string('[parkinglot-1]'))
+
     def test_parking_lots(self):
-        parking_lots = [
+        self.find_all_by.return_value = [
             Mock(
                 id=1,
                 slots_start='801',
@@ -39,10 +53,8 @@ class TestResParkingConf(unittest.TestCase):
             )
         ]
 
-        res_parking_conf = self._new_conf(parking_lots)
-
-        assert_generates_config(
-            res_parking_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [default]
             context = wazo-disabled
@@ -66,7 +78,7 @@ class TestResParkingConf(unittest.TestCase):
         )
 
     def test_parking_lots_with_none_values(self):
-        parking_lots = [
+        self.find_all_by.return_value = [
             Mock(
                 id=1,
                 slots_start='801',
@@ -77,10 +89,8 @@ class TestResParkingConf(unittest.TestCase):
             )
         ]
 
-        res_parking_conf = self._new_conf(parking_lots)
-
-        assert_generates_config(
-            res_parking_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [default]
             context = wazo-disabled

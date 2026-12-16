@@ -55,5 +55,8 @@ setup(
         'wazo_confgend.asterisk.queues.conf': [
             'wazo = wazo_confgend.plugins.queues_conf:QueuesConfGenerator',
         ],
+        'wazo_confgend.asterisk.res_parking.conf': [
+            'wazo = wazo_confgend.plugins.res_parking_conf:ResParkingConfGenerator',
+        ],
     },
 )
