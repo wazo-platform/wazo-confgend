@@ -158,6 +158,32 @@ class TestConfgendFactory(unittest.TestCase):
 
         assert_that(result, equal_to('cached content'))
 
+    def test_that_an_empty_content_replaces_the_cached_value(self):
+        self.handler.return_value = ''
+        self.get_cached_content.return_value = 'cached content'
+
+        result = self.factory.generate('test', 'myfile.yml')
+
+        assert_that(result, equal_to(''))
+        self.cache.put.assert_called_once_with('test/myfile.yml', '')
+
+    def test_that_no_content_on_generate_returns_cached_value(self):
+        self.handler.return_value = None
+        self.get_cached_content.return_value = 'cached content'
+
+        result = self.factory.generate('test', 'myfile.yml')
+
+        assert_that(result, equal_to('cached content'))
+        self.cache.put.assert_not_called()
+
+    def test_that_the_cached_argument_returns_an_empty_cached_value(self):
+        self.get_cached_content.return_value = ''
+
+        result = self.factory.generate('test', 'myfile.yml', 'cached')
+
+        assert_that(result, equal_to(''))
+        self.handler.assert_not_called()
+
     def test_that_the_cached_argument_returns_the_cached_value(self):
         self.handler.return_value = 'some content'
         self.get_cached_content.return_value = 'cached content'

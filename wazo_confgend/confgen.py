@@ -97,13 +97,15 @@ class ConfgendFactory(ServerFactory):
         if 'invalidate' in args:
             self._cache.invalidate(cache_key)
         elif 'cached' in args:
-            return self._get_cached_content(cache_key) or self._generate_and_cache(
-                cache_key, resource, filename
-            )
+            content = self._get_cached_content(cache_key)
+            if content is None:
+                content = self._generate_and_cache(cache_key, resource, filename)
+            return content
         else:
-            return self._generate_and_cache(
-                cache_key, resource, filename
-            ) or self._get_cached_content(cache_key)
+            content = self._generate_and_cache(cache_key, resource, filename)
+            if content is None:
+                content = self._get_cached_content(cache_key)
+            return content
 
     def _generate_and_cache(self, cache_key, resource, filename):
         with session_scope(read_only=True) as session:
@@ -124,7 +126,7 @@ class ConfgendFactory(ServerFactory):
             logger.warning("No cached content for %s", cache_key)
 
     def _encode_and_cache(self, cache_key, content):
-        if not content:
+        if content is None:
             return
 
         encoded_content = content
