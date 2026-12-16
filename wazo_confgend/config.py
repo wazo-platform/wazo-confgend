@@ -1,4 +1,4 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -17,7 +17,16 @@ _DEFAULT_CONFIG = {
     'listen_port': 8669,
     'db_uri': 'postgresql://asterisk:proformatique@localhost/asterisk?application_name=wazo-confgend',
     'templates': {'contextsconf': '/etc/wazo-confgend/templates/contexts.conf'},
-    'plugins': {},
+    'plugins': {
+        'asterisk.confbridge.conf': 'wazo',
+        'asterisk.features.conf': 'wazo',
+        'asterisk.hep.conf': 'wazo',
+        'asterisk.modules.conf': 'wazo',
+        'asterisk.musiconhold.conf': 'wazo',
+        'asterisk.pjsip.conf': 'wazo',
+        'asterisk.rtp.conf': 'wazo',
+        'provd.network.yml': 'wazo',
+    },
 }
 
 
