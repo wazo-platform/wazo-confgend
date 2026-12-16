@@ -3,6 +3,7 @@
 
 
 import itertools
+from io import StringIO
 
 from xivo_dao import asterisk_conf_dao
 from xivo_dao.resources.voicemail import dao as voicemail_dao
@@ -10,7 +11,17 @@ from xivo_dao.resources.voicemail import dao as voicemail_dao
 from wazo_confgend.generators.util import AsteriskFileWriter, strip_control_characters
 
 
-class VoicemailGenerator:
+class VoicemailConfGenerator:
+    def __init__(self, dependencies):
+        pass
+
+    def generate(self):
+        output = StringIO()
+        _VoicemailConf(_VoicemailGenerator.build()).generate(output)
+        return output.getvalue()
+
+
+class _VoicemailGenerator:
     @classmethod
     def build(cls):
         return cls(voicemail_dao.find_all_by(enabled=True))
@@ -85,7 +96,7 @@ class VoicemailGenerator:
         )
 
 
-class VoicemailConf:
+class _VoicemailConf:
     def __init__(self, voicemail_generator):
         self.voicemail_generator = voicemail_generator
         self._voicemail_settings = asterisk_conf_dao.find_voicemail_general_settings()

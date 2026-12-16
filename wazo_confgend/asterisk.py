@@ -6,7 +6,6 @@ from io import StringIO
 
 from wazo_confgend.generators.extensionsconf import ExtensionsConf
 from wazo_confgend.generators.sccp import SccpConf
-from wazo_confgend.generators.voicemail import VoicemailConf, VoicemailGenerator
 from wazo_confgend.hints.generator import HintGenerator
 
 
@@ -17,11 +16,6 @@ class AsteriskFrontend:
 
     def sccp_conf(self):
         config_generator = SccpConf()
-        return self._generate_conf_from_generator(config_generator)
-
-    def voicemail_conf(self):
-        voicemail_generator = VoicemailGenerator.build()
-        config_generator = VoicemailConf(voicemail_generator)
         return self._generate_conf_from_generator(config_generator)
 
     def extensions_conf(self):

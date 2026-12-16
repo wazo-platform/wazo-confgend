@@ -61,5 +61,8 @@ setup(
         'wazo_confgend.asterisk.iax.conf': [
             'wazo = wazo_confgend.plugins.iax_conf:IaxConfGenerator',
         ],
+        'wazo_confgend.asterisk.voicemail.conf': [
+            'wazo = wazo_confgend.plugins.voicemail_conf:VoicemailConfGenerator',
+        ],
     },
 )
