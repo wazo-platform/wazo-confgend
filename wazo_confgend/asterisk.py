@@ -5,7 +5,6 @@
 from io import StringIO
 
 from wazo_confgend.generators.extensionsconf import ExtensionsConf
-from wazo_confgend.generators.iax import IaxConf
 from wazo_confgend.generators.sccp import SccpConf
 from wazo_confgend.generators.voicemail import VoicemailConf, VoicemailGenerator
 from wazo_confgend.hints.generator import HintGenerator
@@ -36,7 +35,3 @@ class AsteriskFrontend:
         output = StringIO()
         config_generator.generate(output)
         return output.getvalue()
-
-    def iax_conf(self):
-        config_generator = IaxConf()
-        return self._generate_conf_from_generator(config_generator)

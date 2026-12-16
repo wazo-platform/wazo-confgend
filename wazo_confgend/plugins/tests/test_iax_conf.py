@@ -1,15 +1,16 @@
-# Copyright 2012-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2012-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
 import unittest
 from unittest.mock import Mock, patch
 
-from wazo_confgend.generators.iax import IaxConf
-from wazo_confgend.generators.tests.util import assert_generates_config
+from wazo_confgend.generators.tests.util import assert_config_equal
+
+from ..iax_conf import IaxConfGenerator
 
 
-class TestIaxConf(unittest.TestCase):
+class TestIaxConfGenerator(unittest.TestCase):
     @patch(
         'xivo_dao.asterisk_conf_dao.find_iax_general_settings', Mock(return_value=[])
     )
@@ -18,9 +19,9 @@ class TestIaxConf(unittest.TestCase):
     )
     @patch('xivo_dao.asterisk_conf_dao.find_iax_trunk_settings', Mock(return_value=[]))
     def test_empty_sections(self):
-        iax_conf = IaxConf()
-        assert_generates_config(
-            iax_conf,
+        generator = IaxConfGenerator({})
+        assert_config_equal(
+            generator.generate(),
             '''
             [general]
         ''',
@@ -89,9 +90,9 @@ class TestIaxConf(unittest.TestCase):
             },
         ]
 
-        iax_conf = IaxConf()
-        assert_generates_config(
-            iax_conf,
+        generator = IaxConfGenerator({})
+        assert_config_equal(
+            generator.generate(),
             '''
             [general]
             bindport = 4569
@@ -129,9 +130,9 @@ class TestIaxConf(unittest.TestCase):
             },
         ]
 
-        iax_conf = IaxConf()
-        assert_generates_config(
-            iax_conf,
+        generator = IaxConfGenerator({})
+        assert_config_equal(
+            generator.generate(),
             '''
             [general]
             [callnumberlimits]
@@ -204,9 +205,9 @@ class TestIaxConf(unittest.TestCase):
         ]
         find_iax_trunk_settings.return_value = [trunk]
 
-        iax_conf = IaxConf()
-        assert_generates_config(
-            iax_conf,
+        generator = IaxConfGenerator({})
+        assert_config_equal(
+            generator.generate(),
             '''
             [general]
             [wazo_devel_51]
@@ -230,3 +231,40 @@ class TestIaxConf(unittest.TestCase):
         ''',
         )
         find_iax_trunk_settings.assert_called_once_with()
+
+    @patch('xivo_dao.asterisk_conf_dao.find_iax_general_settings')
+    @patch('xivo_dao.asterisk_conf_dao.find_iax_calllimits_settings')
+    @patch('xivo_dao.asterisk_conf_dao.find_iax_trunk_settings')
+    def test_generate_again_after_a_change(
+        self,
+        find_iax_trunk_settings,
+        find_iax_calllimits_settings,
+        find_iax_general_settings,
+    ):
+        find_iax_general_settings.return_value = []
+        find_iax_calllimits_settings.return_value = []
+        find_iax_trunk_settings.return_value = []
+        generator = IaxConfGenerator({})
+        generator.generate()
+        trunk = Mock()
+        trunk.name = 'trunk'
+        trunk.all_options.return_value = [['type', 'friend']]
+        find_iax_general_settings.return_value = [
+            {'var_name': 'bindport', 'var_val': '4569'}
+        ]
+        find_iax_calllimits_settings.return_value = [
+            {'destination': '10.0.0.1', 'netmask': '255.255.255.255', 'calllimits': 1}
+        ]
+        find_iax_trunk_settings.return_value = [trunk]
+
+        assert_config_equal(
+            generator.generate(),
+            '''
+            [general]
+            bindport = 4569
+            [callnumberlimits]
+            10.0.0.1/255.255.255.255 = 1
+            [trunk]
+            type = friend
+        ''',
+        )

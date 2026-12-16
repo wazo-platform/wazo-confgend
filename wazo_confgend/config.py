@@ -32,6 +32,7 @@ _DEFAULT_CONFIG = {
         'asterisk.queueskillrules.conf': 'wazo',
         'asterisk.queues.conf': 'wazo',
         'asterisk.res_parking.conf': 'wazo',
+        'asterisk.iax.conf': 'wazo',
     },
 }
 

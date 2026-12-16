@@ -58,5 +58,8 @@ setup(
         'wazo_confgend.asterisk.res_parking.conf': [
             'wazo = wazo_confgend.plugins.res_parking_conf:ResParkingConfGenerator',
         ],
+        'wazo_confgend.asterisk.iax.conf': [
+            'wazo = wazo_confgend.plugins.iax_conf:IaxConfGenerator',
+        ],
     },
 )

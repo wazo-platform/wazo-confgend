@@ -1,6 +1,8 @@
-# Copyright 2011-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+
+from io import StringIO
 
 from xivo_dao import asterisk_conf_dao
 
@@ -13,23 +15,23 @@ def write_allow_rules(allowed, ast_writer):
         ast_writer.write_option('allow', value)
 
 
-class IaxConf:
-    def __init__(self):
-        self._general_settings = asterisk_conf_dao.find_iax_general_settings()
-        self._call_limit_settings = asterisk_conf_dao.find_iax_calllimits_settings()
-        self._trunk_settings = asterisk_conf_dao.find_iax_trunk_settings()
+class IaxConfGenerator:
+    def __init__(self, dependencies):
+        pass
 
-    def generate(self, output):
+    def generate(self):
+        output = StringIO()
         ast_writer = AsteriskFileWriter(output)
         self._generate_general(ast_writer)
         self._generate_call_limits(ast_writer)
-        for trunk in self._trunk_settings:
+        for trunk in asterisk_conf_dao.find_iax_trunk_settings():
             self._generate_trunk(trunk, ast_writer)
+        return output.getvalue()
 
     def _generate_general(self, ast_writer):
         ast_writer.write_section('general')
 
-        for item in self._general_settings:
+        for item in asterisk_conf_dao.find_iax_general_settings():
             name, value = item['var_name'], item['var_val']
             if value is None:
                 continue
@@ -44,9 +46,10 @@ class IaxConf:
                 write_allow_rules(value, ast_writer)
 
     def _generate_call_limits(self, ast_writer):
-        if self._call_limit_settings:
+        call_limits = asterisk_conf_dao.find_iax_calllimits_settings()
+        if call_limits:
             ast_writer.write_section('callnumberlimits')
-            for auth in self._call_limit_settings:
+            for auth in call_limits:
                 name = f"{auth['destination']}/{auth['netmask']}"
                 ast_writer.write_option(name, auth['calllimits'])
 
