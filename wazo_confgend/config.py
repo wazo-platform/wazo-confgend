@@ -16,7 +16,10 @@ _DEFAULT_CONFIG = {
     'listen_address': '127.0.0.1',
     'listen_port': 8669,
     'db_uri': 'postgresql://asterisk:proformatique@localhost/asterisk?application_name=wazo-confgend',
-    'templates': {'contextsconf': '/etc/wazo-confgend/templates/contexts.conf'},
+    'templates': {
+        'contextsconf': '/etc/wazo-confgend/templates/contexts.conf',
+        'modulesconf': '/etc/wazo-confgend/templates/modules.conf.jinja2',
+    },
     'plugins': {
         'asterisk.confbridge.conf': 'wazo',
         'asterisk.features.conf': 'wazo',
