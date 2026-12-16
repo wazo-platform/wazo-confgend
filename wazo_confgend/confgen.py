@@ -106,12 +106,12 @@ class ConfgendFactory(ServerFactory):
             ) or self._get_cached_content(cache_key)
 
     def _generate_and_cache(self, cache_key, resource, filename):
-        handler = self._handler_factory.get(resource, filename)
         with session_scope(read_only=True) as session:
             try:
                 session.connection(
                     execution_options={'isolation_level': 'REPEATABLE READ'}
                 )
+                handler = self._handler_factory.get(resource, filename)
                 content = handler()
                 return self._encode_and_cache(cache_key, content)
             except Exception:
