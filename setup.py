@@ -46,5 +46,8 @@ setup(
         'wazo_confgend.phoned.config.yml': [
             'wazo = wazo_confgend.plugins.phoned_conf:PhonedConfGenerator',
         ],
+        'wazo_confgend.asterisk.queueskills.conf': [
+            'wazo = wazo_confgend.plugins.queueskills_conf:QueueSkillsConfGenerator',
+        ],
     },
 )

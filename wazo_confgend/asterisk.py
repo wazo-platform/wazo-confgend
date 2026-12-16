@@ -1,4 +1,4 @@
-# Copyright 2010-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2010-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -53,20 +53,6 @@ class AsteriskFrontend:
     def iax_conf(self):
         config_generator = IaxConf()
         return self._generate_conf_from_generator(config_generator)
-
-    def queueskills_conf(self):
-        """Generate queueskills.conf asterisk configuration file"""
-        output = StringIO()
-        ast_writer = AsteriskFileWriter(output)
-
-        agent_id = None
-        for sk in asterisk_conf_dao.find_agent_queue_skills_settings():
-            if agent_id != sk['id']:
-                ast_writer.write_section(f"agent-{sk['id']:d}")
-                agent_id = sk['id']
-            ast_writer.write_option(sk['name'], sk['weight'])
-
-        return output.getvalue()
 
     def queueskillrules_conf(self):
         """Generate queueskillrules.conf asterisk configuration file"""

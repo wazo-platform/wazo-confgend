@@ -19,20 +19,6 @@ class Test(unittest.TestCase):
         self.tpl_helper = Mock()
         self.asteriskFrontEnd = AsteriskFrontend(self._config, self.tpl_helper)
 
-    @patch('xivo_dao.asterisk_conf_dao.find_agent_queue_skills_settings')
-    def test_queueskills_conf(self, find_agent_queue_skills_settings):
-        find_agent_queue_skills_settings.return_value = [
-            {'id': 1, 'name': 'test-skill', 'weight': 10},
-        ]
-        assert_config_equal(
-            self.asteriskFrontEnd.queueskills_conf(),
-            """
-            [agent-1]
-            test-skill = 10
-            """,
-        )
-        find_agent_queue_skills_settings.assert_called_once_with()
-
     @patch('xivo_dao.asterisk_conf_dao.find_queue_skillrule_settings')
     def test_queueskillrules_conf(self, find_queue_skillrule_settings):
         find_queue_skillrule_settings.return_value = [

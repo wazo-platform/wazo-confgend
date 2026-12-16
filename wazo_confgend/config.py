@@ -28,6 +28,7 @@ _DEFAULT_CONFIG = {
         'provd.network.yml': 'wazo',
         'wazo.uuid.yml': 'wazo',
         'phoned.config.yml': 'wazo',
+        'asterisk.queueskills.conf': 'wazo',
     },
 }
 
