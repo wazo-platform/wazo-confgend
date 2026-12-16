@@ -11,7 +11,6 @@ from twisted.internet.protocol import Protocol, ServerFactory
 from xivo_dao.helpers.db_utils import session_scope
 
 from wazo_confgend import cache
-from wazo_confgend.asterisk import AsteriskFrontend
 from wazo_confgend.handler import (
     CachedHandlerFactoryDecorator,
     FrontendHandlerFactory,
@@ -78,9 +77,7 @@ class ConfgendFactory(ServerFactory):
             'config': config,
             'tpl_helper': tpl_helper,
         }
-        frontends = {
-            'asterisk': AsteriskFrontend(config, tpl_helper),
-        }
+        frontends = {}
         self._cache = cache.FileCache(cachedir)
         self._handler_factory = MultiHandlerFactory(
             [

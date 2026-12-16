@@ -103,7 +103,6 @@ class TestConfgen(unittest.TestCase):
 class TestConfgendFactory(unittest.TestCase):
     def setUp(self):
         config = {
-            'templates': {'contextsconf': ''},
             'plugins': {},
         }
         cachedir = tempfile.gettempdir()

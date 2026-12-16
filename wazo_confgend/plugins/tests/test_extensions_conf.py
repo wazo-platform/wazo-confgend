@@ -1,4 +1,4 @@
-# Copyright 2011-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -12,10 +12,11 @@ from hamcrest import assert_that, contains_string
 from jinja2.loaders import DictLoader
 from xivo_dao.alchemy.ivr import IVR
 
-from wazo_confgend.generators.extensionsconf import ExtensionsConf
 from wazo_confgend.generators.util import AsteriskFileWriter
 from wazo_confgend.hints.generator import HintGenerator
 from wazo_confgend.template import TemplateHelper
+
+from ..extensions_conf import _ExtensionsConf
 
 
 class TestExtensionsConf(unittest.TestCase):
@@ -25,7 +26,7 @@ class TestExtensionsConf(unittest.TestCase):
         self.hint_generator = Mock(HintGenerator)
         self.tpl_mapping = {}
         self.tpl_helper = TemplateHelper(DictLoader(self.tpl_mapping))
-        self.extensionsconf = ExtensionsConf(
+        self.extensionsconf = _ExtensionsConf(
             'etc/wazo-confgend/templates/contexts.conf',
             self.hint_generator,
             self.tpl_helper,
@@ -152,7 +153,7 @@ class TestExtensionsConf(unittest.TestCase):
             'exten = 1001,hint,SIP/def\n',
         )
 
-    @patch('wazo_confgend.generators.extensionsconf.ivr_dao')
+    @patch('wazo_confgend.plugins.extensions_conf.ivr_dao')
     def test_generate_ivrs(self, mock_ivr_dao):
         ivr = IVR(id=42, name='foo', menu_sound='héllo-world')
         mock_ivr_dao.find_all_by.return_value = [ivr]
@@ -171,8 +172,8 @@ class TestExtensionsConf(unittest.TestCase):
             contains_string('same  =   n,Background(héllo-world)'),
         )
 
-    @patch('wazo_confgend.generators.extensionsconf.ivr_dao')
-    @patch('wazo_confgend.generators.extensionsconf.asterisk_conf_dao')
+    @patch('wazo_confgend.plugins.extensions_conf.ivr_dao')
+    @patch('wazo_confgend.plugins.extensions_conf.asterisk_conf_dao')
     def test_generate(self, mock_asterisk_conf_dao, mock_ivr_dao):
         hints = [
             'exten = 1000,hint,SIP/abcdef',

@@ -67,5 +67,8 @@ setup(
         'wazo_confgend.asterisk.sccp.conf': [
             'wazo = wazo_confgend.plugins.sccp_conf:SccpConfGenerator',
         ],
+        'wazo_confgend.asterisk.extensions.conf': [
+            'wazo = wazo_confgend.plugins.extensions_conf:ExtensionsConfGenerator',
+        ],
     },
 )

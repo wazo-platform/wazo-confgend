@@ -35,6 +35,7 @@ _DEFAULT_CONFIG = {
         'asterisk.iax.conf': 'wazo',
         'asterisk.voicemail.conf': 'wazo',
         'asterisk.sccp.conf': 'wazo',
+        'asterisk.extensions.conf': 'wazo',
     },
 }
 
