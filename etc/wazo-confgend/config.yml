@@ -103,7 +103,6 @@ plugins:
   asterisk.musiconhold.conf: wazo
   asterisk.modules.conf: wazo
   asterisk.rtp.conf: wazo
-  asterisk.sip.conf: wazo
   asterisk.pjsip.conf: wazo
   provd.network.yml: wazo
   asterisk.features.conf: wazo
