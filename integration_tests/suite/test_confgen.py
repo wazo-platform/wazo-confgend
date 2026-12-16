@@ -44,20 +44,22 @@ class BaseTestCase(asset_launching_test_case.AssetLaunchingTestCase):
         host = "127.0.0.1"
         port = cls.service_port(INTERNAL_CONFGEND_PORT, 'confgend')
         timeout = DEFAULT_CONFGEND_CLIENT_TIMEOUT
-        completed = run(
-            [
-                "wazo-confgen",
-                "--port",
-                str(port),
-                "--host",
-                host,
-                "--timeout",
-                str(timeout),
-                *args,
-            ],
-            timeout,
-        )
-        logs = cls.service_logs()
+        with cls.capture_logs() as captured:
+            completed = run(
+                [
+                    "wazo-confgen",
+                    "--port",
+                    str(port),
+                    "--host",
+                    host,
+                    "--timeout",
+                    str(timeout),
+                    *args,
+                ],
+                timeout,
+            )
+        logs = captured.result()
+        assert f"serving {args[0]}" in logs
         assert f"No handler found for {args[0]}" not in logs
         assert "unexpected error raised by handler" not in logs
         return completed
