@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-import io
 import logging
+from io import StringIO
 
 from xivo_dao import asterisk_conf_dao
 
@@ -31,7 +31,7 @@ class FeaturesConfGenerator:
     def generate(self):
         logger.debug("Generating config for features.conf")
         settings = asterisk_conf_dao.find_features_settings()
-        output = io.StringIO()
+        output = StringIO()
         ast_file = AsteriskFileWriter(output)
         self._generate_general(settings, ast_file)
         logger.debug("Generated general section for features.conf")
