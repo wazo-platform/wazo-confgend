@@ -13,7 +13,6 @@ from xivo_dao.helpers.db_utils import session_scope
 from wazo_confgend import cache
 from wazo_confgend.handler import (
     CachedHandlerFactoryDecorator,
-    FrontendHandlerFactory,
     MultiHandlerFactory,
     NullHandlerFactory,
     PluginHandlerFactory,
@@ -77,14 +76,12 @@ class ConfgendFactory(ServerFactory):
             'config': config,
             'tpl_helper': tpl_helper,
         }
-        frontends = {}
         self._cache = cache.FileCache(cachedir)
         self._handler_factory = MultiHandlerFactory(
             [
                 CachedHandlerFactoryDecorator(
                     PluginHandlerFactory(config, dependencies)
                 ),
-                FrontendHandlerFactory(frontends),
                 NullHandlerFactory(),
             ]
         )

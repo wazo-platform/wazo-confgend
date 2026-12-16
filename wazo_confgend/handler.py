@@ -1,4 +1,4 @@
-# Copyright 2016-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -66,24 +66,6 @@ class PluginHandlerFactory(HandlerFactory):
         else:
             logger.info("Loaded plugin %s for namespace %s", driver_name, namespace)
             return generator.generate
-
-
-class FrontendHandlerFactory(HandlerFactory):
-    def __init__(self, frontends):
-        self._frontends = frontends
-
-    def get(self, resource, filename):
-        callback = filename.replace('.', '_')
-        frontend_name = resource
-        frontend = self._frontends.get(frontend_name)
-        if frontend is None:
-            raise NoSuchHandler()
-
-        try:
-            return getattr(frontend, callback)
-        except AttributeError as e:
-            logger.error(e)
-            raise NoSuchHandler()
 
 
 class NullHandlerFactory(HandlerFactory):
