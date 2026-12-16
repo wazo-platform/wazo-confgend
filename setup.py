@@ -43,5 +43,8 @@ setup(
         'wazo_confgend.wazo.uuid.yml': [
             'wazo = wazo_confgend.plugins.wazo_conf:WazoUUIDConfGenerator',
         ],
+        'wazo_confgend.phoned.config.yml': [
+            'wazo = wazo_confgend.plugins.phoned_conf:PhonedConfGenerator',
+        ],
     },
 )

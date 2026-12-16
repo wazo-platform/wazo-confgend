@@ -27,6 +27,7 @@ _DEFAULT_CONFIG = {
         'asterisk.rtp.conf': 'wazo',
         'provd.network.yml': 'wazo',
         'wazo.uuid.yml': 'wazo',
+        'phoned.config.yml': 'wazo',
     },
 }
 

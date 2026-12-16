@@ -19,7 +19,6 @@ from wazo_confgend.handler import (
     NullHandlerFactory,
     PluginHandlerFactory,
 )
-from wazo_confgend.phoned import PhonedFrontend
 from wazo_confgend.template import new_template_helper
 
 logger = logging.getLogger(__name__)
@@ -81,7 +80,6 @@ class ConfgendFactory(ServerFactory):
         }
         frontends = {
             'asterisk': AsteriskFrontend(config, tpl_helper),
-            'phoned': PhonedFrontend(),
         }
         self._cache = cache.FileCache(cachedir)
         self._handler_factory = MultiHandlerFactory(
