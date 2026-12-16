@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from setuptools import find_packages, setup
@@ -39,6 +39,9 @@ setup(
         ],
         'wazo_confgend.asterisk.features.conf': [
             'wazo = wazo_confgend.plugins.features_conf:FeaturesConfGenerator',
+        ],
+        'wazo_confgend.wazo.uuid.yml': [
+            'wazo = wazo_confgend.plugins.wazo_conf:WazoUUIDConfGenerator',
         ],
     },
 )

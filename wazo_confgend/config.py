@@ -26,6 +26,7 @@ _DEFAULT_CONFIG = {
         'asterisk.pjsip.conf': 'wazo',
         'asterisk.rtp.conf': 'wazo',
         'provd.network.yml': 'wazo',
+        'wazo.uuid.yml': 'wazo',
     },
 }
 
