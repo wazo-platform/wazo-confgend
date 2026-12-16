@@ -1,4 +1,4 @@
-# Copyright 2015-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -11,23 +11,44 @@ from wazo_confgend.plugins.features_conf import FeaturesConfGenerator
 
 class TestFeaturesConf(unittest.TestCase):
     def setUp(self):
-        self.dependencies = {}
+        patcher = patch('xivo_dao.asterisk_conf_dao.find_features_settings')
+        self.find_features_settings = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.generator = FeaturesConfGenerator({})
 
-    def _new_conf(self, settings):
-        with patch('xivo_dao.asterisk_conf_dao.find_features_settings'):
-            conf = FeaturesConfGenerator(self.dependencies)
-            conf._settings = settings
-            return conf
+    def test_generate_again_after_a_change(self):
+        settings = {
+            'general_options': [],
+            'featuremap_options': [('blindxfer', '*1')],
+            'applicationmap_options': [],
+        }
+        self.find_features_settings.return_value = settings
+        self.generator.generate()
+        self.find_features_settings.return_value = {
+            **settings,
+            'featuremap_options': [('blindxfer', '*5')],
+        }
+
+        assert_config_equal(
+            self.generator.generate(),
+            '''
+            [general]
+
+            [featuremap]
+            blindxfer = *5
+
+            [applicationmap]
+        ''',
+        )
 
     def test_minimal_settings(self):
-        settings = {
+        self.find_features_settings.return_value = {
             'general_options': [],
             'featuremap_options': [],
             'applicationmap_options': [],
         }
 
-        features_conf_gen = self._new_conf(settings)
-        features_conf = features_conf_gen.generate()
+        features_conf = self.generator.generate()
 
         assert_config_equal(
             features_conf,
@@ -41,15 +62,13 @@ class TestFeaturesConf(unittest.TestCase):
         )
 
     def test_settings(self):
-        settings = {
+        self.find_features_settings.return_value = {
             'general_options': [('pickupexten', '*8')],
             'featuremap_options': [('blindxfer', '*1')],
             'applicationmap_options': [('toto', '*1')],
         }
 
-        features_conf_gen = self._new_conf(settings)
-
-        features_conf = features_conf_gen.generate()
+        features_conf = self.generator.generate()
 
         assert_config_equal(
             features_conf,
