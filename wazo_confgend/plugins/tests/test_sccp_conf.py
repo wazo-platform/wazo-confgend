@@ -8,20 +8,46 @@ import unittest
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from wazo_confgend.generators.sccp import (
+from hamcrest import assert_that, starts_with
+
+from wazo_confgend.generators.tests.util import (
+    assert_config_equal,
+    assert_generates_config,
+)
+from wazo_confgend.generators.util import AsteriskFileWriter
+
+from ..sccp_conf import (
     ABSOLUTE_CHANNEL_TIMEOUT,
-    SccpConf,
+    SccpConfGenerator,
+    _SccpConf,
     _SccpDeviceConf,
     _SccpGeneralSettingsConf,
     _SccpLineConf,
     _SccpSpeedDialConf,
     _SplittedGeneralSettings,
 )
-from wazo_confgend.generators.tests.util import (
-    assert_config_equal,
-    assert_generates_config,
-)
-from wazo_confgend.generators.util import AsteriskFileWriter
+
+
+class TestSccpConfGenerator(unittest.TestCase):
+    @patch('xivo_dao.asterisk_conf_dao.find_sccp_general_settings')
+    @patch('xivo_dao.asterisk_conf_dao.find_sccp_line_settings', Mock(return_value=[]))
+    @patch(
+        'xivo_dao.asterisk_conf_dao.find_sccp_device_settings', Mock(return_value=[])
+    )
+    @patch(
+        'xivo_dao.asterisk_conf_dao.find_sccp_speeddial_settings', Mock(return_value=[])
+    )
+    def test_generate_again_after_a_change(self, find_sccp_general_settings):
+        find_sccp_general_settings.return_value = []
+        generator = SccpConfGenerator({})
+        generator.generate()
+        find_sccp_general_settings.return_value = [
+            {'option_name': 'foo', 'option_value': 'bar'}
+        ]
+
+        result = generator.generate()
+
+        assert_that(result, starts_with('[general]\nfoo = bar\n'))
 
 
 class TestSccpConf(unittest.TestCase):
@@ -37,7 +63,7 @@ class TestSccpConf(unittest.TestCase):
     )
     def setUp(self):
         self._output = io.StringIO()
-        self._conf = SccpConf()
+        self._conf = _SccpConf()
 
     def test_generate(self):
         assert_generates_config(

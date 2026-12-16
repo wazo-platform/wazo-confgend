@@ -64,5 +64,8 @@ setup(
         'wazo_confgend.asterisk.voicemail.conf': [
             'wazo = wazo_confgend.plugins.voicemail_conf:VoicemailConfGenerator',
         ],
+        'wazo_confgend.asterisk.sccp.conf': [
+            'wazo = wazo_confgend.plugins.sccp_conf:SccpConfGenerator',
+        ],
     },
 )

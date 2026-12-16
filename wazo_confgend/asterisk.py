@@ -5,7 +5,6 @@
 from io import StringIO
 
 from wazo_confgend.generators.extensionsconf import ExtensionsConf
-from wazo_confgend.generators.sccp import SccpConf
 from wazo_confgend.hints.generator import HintGenerator
 
 
@@ -13,10 +12,6 @@ class AsteriskFrontend:
     def __init__(self, config, tpl_helper):
         self.contextsconf = config['templates']['contextsconf']
         self._tpl_helper = tpl_helper
-
-    def sccp_conf(self):
-        config_generator = SccpConf()
-        return self._generate_conf_from_generator(config_generator)
 
     def extensions_conf(self):
         hint_generator = HintGenerator.build()

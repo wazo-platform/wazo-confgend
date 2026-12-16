@@ -34,6 +34,7 @@ _DEFAULT_CONFIG = {
         'asterisk.res_parking.conf': 'wazo',
         'asterisk.iax.conf': 'wazo',
         'asterisk.voicemail.conf': 'wazo',
+        'asterisk.sccp.conf': 'wazo',
     },
 }
 
