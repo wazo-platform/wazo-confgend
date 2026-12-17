@@ -15,6 +15,7 @@ from xivo import xivo_logging
 
 from wazo_confgend.confgen import ConfgendFactory
 from wazo_confgend.config import load as load_config
+from wazo_confgend.service import ConfgendService
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ def main() -> None:
     )
 
     xivo_dao.init_db(config['db_uri'])
-    f = ConfgendFactory(config['cache'], config)
+    f = ConfgendFactory(ConfgendService(config['cache'], config))
 
     logger.info(
         "Listening to TCP port %s on address %s",
@@ -47,7 +48,7 @@ def twisted_application() -> Any:
     )
 
     xivo_dao.init_db(config['db_uri'])
-    f = ConfgendFactory(config['cache'], config)
+    f = ConfgendFactory(ConfgendService(config['cache'], config))
 
     application = service.Application('confgend')
 
