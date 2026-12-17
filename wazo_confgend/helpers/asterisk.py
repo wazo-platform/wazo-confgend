@@ -1,4 +1,4 @@
-# Copyright 2017-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -70,13 +70,13 @@ class CustomConfigParserStorage(collections.UserDict):
 
 
 class AsteriskConfigParser(configparser.RawConfigParser):
-    def items(self, *args, **kwargs):
+    def section_options(self, section):
         # Coupled with above CustomConfigParserStorage class as dict_type,
         # we trick configparser into tracking each duplicate option declarations by storing them under different keys
         # This reverts the trick in order to expose duplicate options under their real name
         return [
             (option.split(":", maxsplit=1)[-1], value)
-            for option, value in super().items(*args, **kwargs)
+            for option, value in self.items(section)
         ]
 
 

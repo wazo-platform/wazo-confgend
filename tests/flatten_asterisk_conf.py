@@ -14,7 +14,7 @@ def simplify_config_stream(file: TextIO):
     config = asterisk_parser(file)
     for section in config.sections():
         print("section:", section, file=sys.stderr)
-        for (opt, val) in config.items(section):
+        for (opt, val) in config.section_options(section):
             print("option:", opt, val, file=sys.stderr)
             yield (f"{section}.{opt}={val}")
 

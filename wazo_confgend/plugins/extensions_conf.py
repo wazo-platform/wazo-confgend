@@ -174,7 +174,7 @@ class _ExtensionsConf:
                 section = 'template'
 
             tmpl = []
-            for option_name, option_value in conf.items(section):
+            for option_name, option_value in conf.section_options(section):
                 if option_name == 'objtpl':
                     tmpl.append(option_value)
                     continue
@@ -206,7 +206,7 @@ class _ExtensionsConf:
         cfeatures = []
         tmpl = []
         ast_writer.write_section(context)
-        for option_name, option_value in conf.items(context):
+        for option_name, option_value in conf.section_options(context):
             if option_name == 'objtpl':
                 tmpl.append(option_value)
                 continue
