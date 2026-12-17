@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 from wazo_test_helpers import asset_launching_test_case
 
@@ -14,7 +14,7 @@ DEFAULT_CONFGEND_CLIENT_TIMEOUT = 10
 DEFAULT_TIMEOUT = 10
 
 
-def normalize_lines(line_stream: Iterable[str]):
+def normalize_lines(line_stream: Iterable[str]) -> Iterator[str]:
     for line in line_stream:
         line = line.strip()
         if line:
