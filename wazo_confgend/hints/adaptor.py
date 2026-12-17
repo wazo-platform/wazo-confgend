@@ -1,4 +1,4 @@
-# Copyright 2014-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2014-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
@@ -8,10 +8,12 @@ from xivo.xivo_helpers import fkey_extension
 logger = logging.getLogger(__name__)
 
 
-class HintAdaptor:
+class _BaseHintAdaptor:
     def __init__(self, dao):
         self.dao = dao
 
+
+class HintAdaptor(_BaseHintAdaptor):
     def generate(self, context):
         raise NotImplementedError(
             "hint generation must be implemented in a child class"
@@ -26,6 +28,14 @@ class ProgfunckeyAdaptor(HintAdaptor):
             extension = fkey_extension(progfunckey, arguments)
             yield (extension, f'Custom:{extension}')
 
+    def find_hints(self, context):
+        raise NotImplementedError("find_hints must be implemented in a child class")
+
+    def progfunckey_arguments(self, hint):
+        raise NotImplementedError(
+            "progfunckey_arguments must be implemented in a child class"
+        )
+
 
 class UserAdaptor(HintAdaptor):
     def __init__(self, dao):
@@ -38,7 +48,7 @@ class UserAdaptor(HintAdaptor):
             yield (hint.extension, hint.argument)
 
 
-class UserSharedHintAdaptor(HintAdaptor):
+class UserSharedHintAdaptor(_BaseHintAdaptor):
     def generate(self):
         for hint in self.dao.user_shared_hints():
             yield (hint.extension, hint.argument)

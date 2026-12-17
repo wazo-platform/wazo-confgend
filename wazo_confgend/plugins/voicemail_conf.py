@@ -74,13 +74,11 @@ class _VoicemailGenerator:
                 ('deletevoicemail', self.format_bool(voicemail.delete_messages))
             )
         if voicemail.max_messages is not None:
-            options.append(('maxmsg', str(voicemail.max_messages))),
+            options.append(('maxmsg', str(voicemail.max_messages)))
 
         options += voicemail.options
 
-        options = (f'{key}={self.escape_string(value)}' for key, value in options)
-
-        return '|'.join(options)
+        return '|'.join(f'{key}={self.escape_string(value)}' for key, value in options)
 
     def format_bool(self, value):
         if value is True:

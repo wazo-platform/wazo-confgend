@@ -47,10 +47,10 @@ class Confgen(Protocol):
     def dataReceived(self, data: bytes):
         logger.debug("data received bytes_count=%d", len(data))
 
-        data = data.decode("utf-8")
+        text = data.decode("utf-8")
         try:
             t1 = time.time()
-            line = data.replace('\n', '')
+            line = text.replace('\n', '')
 
             if ' ' in line:
                 cmd, trailing = line.split(' ', 1)

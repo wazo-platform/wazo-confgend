@@ -69,6 +69,9 @@ class ExtensionGenerator:
     def __init__(self, exten_row):
         self._exten_row = exten_row
 
+    def generate(self):
+        raise NotImplementedError("generate must be implemented in a child class")
+
 
 class UserExtensionGenerator(ExtensionGenerator):
     def generate(self):
