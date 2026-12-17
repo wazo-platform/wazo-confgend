@@ -1,13 +1,17 @@
 # Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from io import StringIO
 from operator import itemgetter
+from typing import Any, TextIO
 
 from xivo_dao import asterisk_conf_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter
+from wazo_confgend.types import Dependencies
 
 _GUEST_DEVICE_NAME = 'guest'
 _GUEST_LINE_NAME = 'guestline'
@@ -16,23 +20,23 @@ ABSOLUTE_CHANNEL_TIMEOUT = '36000'
 
 
 class SccpConfGenerator:
-    def __init__(self, dependencies):
+    def __init__(self, dependencies: Dependencies) -> None:
         pass
 
-    def generate(self):
+    def generate(self) -> str:
         output = StringIO()
         _SccpConf().generate(output)
         return output.getvalue()
 
 
 class _SccpConf:
-    def __init__(self):
+    def __init__(self) -> None:
         self._sccpgeneralsettings = asterisk_conf_dao.find_sccp_general_settings()
         self._sccpline = asterisk_conf_dao.find_sccp_line_settings()
         self._sccpdevice = asterisk_conf_dao.find_sccp_device_settings()
         self._sccpspeeddial = asterisk_conf_dao.find_sccp_speeddial_settings()
 
-    def generate(self, output):
+    def generate(self, output: TextIO) -> None:
         splitted_settings = _SplittedGeneralSettings.new_from_dao_general_settings(
             self._sccpgeneralsettings
         )
@@ -63,13 +67,20 @@ class _SplittedGeneralSettings:
         'allow',
     ]
 
-    def __init__(self, general_items, device_items, line_items):
+    def __init__(
+        self,
+        general_items: list[Mapping[str, Any]],
+        device_items: list[Mapping[str, Any]],
+        line_items: list[Mapping[str, Any]],
+    ) -> None:
         self.general_items = general_items
         self.device_items = device_items
         self.line_items = line_items
 
     @classmethod
-    def new_from_dao_general_settings(cls, sccp_general_settings):
+    def new_from_dao_general_settings(
+        cls, sccp_general_settings: Iterable[Mapping[str, Any]]
+    ) -> _SplittedGeneralSettings:
         general_items = []
         device_items = []
         line_items = []
@@ -87,7 +98,9 @@ class _SplittedGeneralSettings:
 
 
 class _SccpGeneralSettingsConf:
-    def generate(self, general_items, output):
+    def generate(
+        self, general_items: Iterable[Mapping[str, Any]], output: TextIO
+    ) -> None:
         ast_writer = AsteriskFileWriter(output)
         ast_writer.write_section('general')
         for item in general_items:
@@ -98,31 +111,40 @@ class _SccpGeneralSettingsConf:
 class _SccpDeviceConf:
     _TPL_NAME = 'xivo_device_tpl'
 
-    def __init__(self, sccpspeeddialdevices):
+    def __init__(self, sccpspeeddialdevices: Iterable[Mapping[str, Any]]) -> None:
         self._sccpspeeddialdevices = sorted(
             sccpspeeddialdevices,
             key=itemgetter('fknum'),
         )
 
-    def generate(self, sccpdevice, general_device_items, output):
+    def generate(
+        self,
+        sccpdevice: Iterable[Mapping[str, Any]],
+        general_device_items: Iterable[Mapping[str, Any]],
+        output: TextIO,
+    ) -> None:
         ast_writer = AsteriskFileWriter(output)
         self._generate_template(general_device_items, ast_writer)
         self._generate_guest_device(ast_writer)
         self._generate_devices(sccpdevice, ast_writer)
 
-    def _generate_template(self, device_items, ast_writer):
+    def _generate_template(
+        self, device_items: Iterable[Mapping[str, Any]], ast_writer: AsteriskFileWriter
+    ) -> None:
         ast_writer.write_section_tpl(self._TPL_NAME)
         for item in device_items:
             ast_writer.write_option(item['option_name'], item['option_value'])
         ast_writer.write_newline()
 
-    def _generate_guest_device(self, ast_writer):
+    def _generate_guest_device(self, ast_writer: AsteriskFileWriter) -> None:
         ast_writer.write_section_using_tpl(_GUEST_DEVICE_NAME, self._TPL_NAME)
         ast_writer.write_option('type', 'device')
         ast_writer.write_option('line', _GUEST_LINE_NAME)
         ast_writer.write_newline()
 
-    def _generate_devices(self, sccpdevice, ast_writer):
+    def _generate_devices(
+        self, sccpdevice: Iterable[Mapping[str, Any]], ast_writer: AsteriskFileWriter
+    ) -> None:
         for item in sccpdevice:
             ast_writer.write_section_using_tpl(item['name'], self._TPL_NAME)
             ast_writer.write_option('type', 'device')
@@ -133,7 +155,7 @@ class _SccpDeviceConf:
             self._generate_speeddials(item['device'], ast_writer)
             ast_writer.write_newline()
 
-    def _generate_speeddials(self, device, ast_writer):
+    def _generate_speeddials(self, device: str, ast_writer: AsteriskFileWriter) -> None:
         for item in self._sccpspeeddialdevices:
             if item['device'] == device:
                 ast_writer.write_option(
@@ -144,13 +166,20 @@ class _SccpDeviceConf:
 class _SccpLineConf:
     _TPL_NAME = 'xivo_line_tpl'
 
-    def generate(self, sccplines, general_line_items, output):
+    def generate(
+        self,
+        sccplines: Iterable[Mapping[str, Any]],
+        general_line_items: Iterable[Mapping[str, Any]],
+        output: TextIO,
+    ) -> None:
         ast_writer = AsteriskFileWriter(output)
         self._generate_template(general_line_items, ast_writer)
         self._generate_guest_line(ast_writer)
         self._generate_lines(sccplines, ast_writer)
 
-    def _generate_template(self, line_items, ast_writer):
+    def _generate_template(
+        self, line_items: Iterable[Mapping[str, Any]], ast_writer: AsteriskFileWriter
+    ) -> None:
         ast_writer.write_section_tpl(self._TPL_NAME)
         for item in line_items:
             option_name = item['option_name']
@@ -170,7 +199,7 @@ class _SccpLineConf:
         )
         ast_writer.write_newline()
 
-    def _generate_guest_line(self, ast_writer):
+    def _generate_guest_line(self, ast_writer: AsteriskFileWriter) -> None:
         ast_writer.write_section_using_tpl(_GUEST_LINE_NAME, self._TPL_NAME)
         ast_writer.write_option('type', 'line')
         ast_writer.write_option('context', 'xivo-initconfig')
@@ -178,7 +207,9 @@ class _SccpLineConf:
         ast_writer.write_option('cid_num', 'autoprov')
         ast_writer.write_newline()
 
-    def _generate_lines(self, sccplines, ast_writer):
+    def _generate_lines(
+        self, sccplines: Iterable[Mapping[str, Any]], ast_writer: AsteriskFileWriter
+    ) -> None:
         for item in sccplines:
             ast_writer.write_section_using_tpl(item['name'], self._TPL_NAME)
             ast_writer.write_option('type', 'line')
@@ -233,7 +264,9 @@ class _SccpLineConf:
 
 
 class _SccpSpeedDialConf:
-    def generate(self, sccpspeeddial, output):
+    def generate(
+        self, sccpspeeddial: Iterable[Mapping[str, Any]], output: TextIO
+    ) -> None:
         ast_writer = AsteriskFileWriter(output)
         for item in sccpspeeddial:
             ast_writer.write_section(f"{item['user_id']:d}-{item['fknum']:d}")
