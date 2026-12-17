@@ -1,16 +1,19 @@
-# Copyright 2019-2025 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2019-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 import logging
 
 from jinja2 import Template
 
+from wazo_confgend.types import Dependencies
+
 logger = logging.getLogger(__name__)
 
 
 class ModulesConfGenerator:
-    def __init__(self, dependencies):
+    def __init__(self, dependencies: Dependencies) -> None:
         config = dependencies['config']
 
         asterisk_modules = config.get('enabled_asterisk_modules', {})
@@ -20,7 +23,7 @@ class ModulesConfGenerator:
 
         self.template_filename = config['templates']['modulesconf']
 
-    def generate(self):
+    def generate(self) -> str | None:
         try:
             with open(self.template_filename) as f:
                 raw = f.read()

@@ -1,6 +1,7 @@
 # Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 import os
 import textwrap
@@ -24,7 +25,7 @@ class TestExtensionsConf(unittest.TestCase):
 
     def setUp(self):
         self.hint_generator = Mock(HintGenerator)
-        self.tpl_mapping = {}
+        self.tpl_mapping: dict[str, str] = {}
         self.tpl_helper = TemplateHelper(DictLoader(self.tpl_mapping))
         self.extensionsconf = _ExtensionsConf(
             'etc/wazo-confgend/templates/contexts.conf',
@@ -36,7 +37,7 @@ class TestExtensionsConf(unittest.TestCase):
     @patch('xivo_dao.asterisk_conf_dao.find_exten_xivofeatures_setting')
     def test_extensions_features(self, mock_find_exten_xivofeatures_setting):
         mock_conf = Mock()
-        mock_conf.items.return_value = [
+        mock_conf.section_options.return_value = [
             ('objtpl', '%%EXTEN%%,%%PRIORITY%%,Set(__WAZO_BASE_CONTEXT=${CONTEXT})'),
             ('objtpl', 'n,Set(__XIVO_BASE_EXTEN=${EXTEN})'),
             ('objtpl', 'n,GoSub(contextlib,entry-exten-context,1)'),
@@ -75,7 +76,7 @@ class TestExtensionsConf(unittest.TestCase):
         self.extensionsconf._generate_extension_features(
             mock_conf, xfeatures, ast_writer
         )
-        mock_conf.items.assert_called_once_with('xivo-features')
+        mock_conf.section_options.assert_called_once_with('xivo-features')
         mock_find_exten_xivofeatures_setting.assert_called_once()
         self.assertEqual(
             self.output.getvalue(),

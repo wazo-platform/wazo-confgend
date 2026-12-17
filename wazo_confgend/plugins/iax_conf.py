@@ -1,25 +1,28 @@
 # Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 from io import StringIO
+from typing import Any
 
 from xivo_dao import asterisk_conf_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter
+from wazo_confgend.types import Dependencies
 
 
-def write_allow_rules(allowed, ast_writer):
+def write_allow_rules(allowed: str, ast_writer: AsteriskFileWriter) -> None:
     ast_writer.write_option('disallow', 'all')
     for value in allowed.split(','):
         ast_writer.write_option('allow', value)
 
 
 class IaxConfGenerator:
-    def __init__(self, dependencies):
+    def __init__(self, dependencies: Dependencies) -> None:
         pass
 
-    def generate(self):
+    def generate(self) -> str:
         output = StringIO()
         ast_writer = AsteriskFileWriter(output)
         self._generate_general(ast_writer)
@@ -28,7 +31,7 @@ class IaxConfGenerator:
             self._generate_trunk(trunk, ast_writer)
         return output.getvalue()
 
-    def _generate_general(self, ast_writer):
+    def _generate_general(self, ast_writer: AsteriskFileWriter) -> None:
         ast_writer.write_section('general')
 
         for item in asterisk_conf_dao.find_iax_general_settings():
@@ -45,7 +48,7 @@ class IaxConfGenerator:
             elif name == 'allow':
                 write_allow_rules(value, ast_writer)
 
-    def _generate_call_limits(self, ast_writer):
+    def _generate_call_limits(self, ast_writer: AsteriskFileWriter) -> None:
         call_limits = asterisk_conf_dao.find_iax_calllimits_settings()
         if call_limits:
             ast_writer.write_section('callnumberlimits')
@@ -53,7 +56,7 @@ class IaxConfGenerator:
                 name = f"{auth['destination']}/{auth['netmask']}"
                 ast_writer.write_option(name, auth['calllimits'])
 
-    def _generate_trunk(self, trunk, ast_writer):
+    def _generate_trunk(self, trunk: Any, ast_writer: AsteriskFileWriter) -> None:
         ast_writer.write_section(trunk.name)
 
         exclude_options = (

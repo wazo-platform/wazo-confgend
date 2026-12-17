@@ -26,19 +26,24 @@ class TestTemplateHelper(TestCase):
     def test_get_template(self):
         template = self.tpl_helper.get_template('foo')
 
-        assert_that(basename(template._jinja_template.filename), equal_to('foo.jinja'))
+        assert_that(
+            basename(template._jinja_template.filename or ''), equal_to('foo.jinja')
+        )
 
     def test_get_customizable_template(self):
         template = self.tpl_helper.get_customizable_template('foo', 'custom')
 
         assert_that(
-            basename(template._jinja_template.filename), equal_to('foo-custom.jinja')
+            basename(template._jinja_template.filename or ''),
+            equal_to('foo-custom.jinja'),
         )
 
     def test_get_customizable_template_no_custom(self):
         template = self.tpl_helper.get_customizable_template('foo', 'mrgbl')
 
-        assert_that(basename(template._jinja_template.filename), equal_to('foo.jinja'))
+        assert_that(
+            basename(template._jinja_template.filename or ''), equal_to('foo.jinja')
+        )
 
     def test_dump_template(self):
         template = self.tpl_helper.get_template('foo')

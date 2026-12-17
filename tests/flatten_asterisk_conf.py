@@ -5,16 +5,17 @@
 # while conserving the original ordering of sections and options, allowing for easier semantic comparison
 
 import sys
+from collections.abc import Iterator
 from typing import TextIO
 
 from wazo_confgend.helpers.asterisk import asterisk_parser
 
 
-def simplify_config_stream(file: TextIO):
+def simplify_config_stream(file: TextIO) -> Iterator[str]:
     config = asterisk_parser(file)
     for section in config.sections():
         print("section:", section, file=sys.stderr)
-        for (opt, val) in config.items(section):
+        for (opt, val) in config.section_options(section):
             print("option:", opt, val, file=sys.stderr)
             yield (f"{section}.{opt}={val}")
 

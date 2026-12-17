@@ -11,6 +11,7 @@ from twisted.internet.protocol import Protocol, ServerFactory
 from xivo_dao.helpers.db_utils import session_scope
 
 from wazo_confgend import cache
+from wazo_confgend.config import ConfgendConfigDict
 from wazo_confgend.handler import (
     CachedHandlerFactoryDecorator,
     MultiHandlerFactory,
@@ -18,19 +19,22 @@ from wazo_confgend.handler import (
     PluginHandlerFactory,
 )
 from wazo_confgend.template import new_template_helper
+from wazo_confgend.types import Dependencies
 
 logger = logging.getLogger(__name__)
 
 
 class Confgen(Protocol):
-    def connectionMade(self):
+    factory: ConfgendFactory
+
+    def connectionMade(self) -> None:
         logger.info("connection established")
 
-    def connectionLost(self, reason: twisted.python.failure.Failure):
+    def connectionLost(self, reason: twisted.python.failure.Failure) -> None:
         logger.info("connection lost: %s", reason.getErrorMessage())
         super().connectionLost(reason=reason)
 
-    def commandReceived(self, cmd: str, args: list[str]):
+    def commandReceived(self, cmd: str, args: list[str]) -> None:
         logger.debug(
             "command received cmd_length=%d, args_count=%d", len(cmd), len(args)
         )
@@ -44,13 +48,13 @@ class Confgen(Protocol):
         if content:
             self.transport.write(content.encode("utf-8"))
 
-    def dataReceived(self, data: bytes):
+    def dataReceived(self, data: bytes) -> None:
         logger.debug("data received bytes_count=%d", len(data))
 
-        data = data.decode("utf-8")
+        text = data.decode("utf-8")
         try:
             t1 = time.time()
-            line = data.replace('\n', '')
+            line = text.replace('\n', '')
 
             if ' ' in line:
                 cmd, trailing = line.split(' ', 1)
@@ -70,9 +74,9 @@ class Confgen(Protocol):
 class ConfgendFactory(ServerFactory):
     protocol = Confgen
 
-    def __init__(self, cachedir, config):
+    def __init__(self, cachedir: str, config: ConfgendConfigDict) -> None:
         tpl_helper = new_template_helper()
-        dependencies = {
+        dependencies: Dependencies = {
             'config': config,
             'tpl_helper': tpl_helper,
         }
@@ -86,7 +90,7 @@ class ConfgendFactory(ServerFactory):
             ]
         )
 
-    def generate(self, resource, filename, *args):
+    def generate(self, resource: str, filename: str, *args: str) -> str | None:
         logger.info(
             "Generating conf for resource=%s and filename=%s with args=%s",
             resource,
@@ -96,6 +100,7 @@ class ConfgendFactory(ServerFactory):
         cache_key = f'{resource}/{filename}'
         if 'invalidate' in args:
             self._cache.invalidate(cache_key)
+            return None
         elif 'cached' in args:
             content = self._get_cached_content(cache_key)
             if content is None:
@@ -107,7 +112,9 @@ class ConfgendFactory(ServerFactory):
                 content = self._get_cached_content(cache_key)
             return content
 
-    def _generate_and_cache(self, cache_key, resource, filename):
+    def _generate_and_cache(
+        self, cache_key: str, resource: str, filename: str
+    ) -> str | None:
         with session_scope(read_only=True) as session:
             try:
                 session.connection(
@@ -118,16 +125,18 @@ class ConfgendFactory(ServerFactory):
                 return self._encode_and_cache(cache_key, content)
             except Exception:
                 logger.error('unexpected error raised by handler', exc_info=True)
+                return None
 
-    def _get_cached_content(self, cache_key):
+    def _get_cached_content(self, cache_key: str) -> str | None:
         try:
             return self._cache.get(cache_key)
         except AttributeError:
             logger.warning("No cached content for %s", cache_key)
+            return None
 
-    def _encode_and_cache(self, cache_key, content):
+    def _encode_and_cache(self, cache_key: str, content: str | None) -> str | None:
         if content is None:
-            return
+            return None
 
         encoded_content = content
         self._cache.put(cache_key, encoded_content)

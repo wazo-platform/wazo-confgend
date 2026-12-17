@@ -1,12 +1,36 @@
 # Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
+
+from typing import Any, NotRequired, TypedDict, cast
 
 from xivo.chain_map import ChainMap
 from xivo.config_helper import read_config_file_hierarchy
 from xivo.xivo_logging import get_log_level_by_name
 
-_DEFAULT_CONFIG = {
+
+class TemplatesConfigDict(TypedDict):
+    contextsconf: str
+    modulesconf: str
+
+
+class ConfgendConfigDict(TypedDict):
+    config_file: str
+    extra_config_files: str
+    debug: bool
+    log_level: int
+    log_filename: str
+    cache: str
+    listen_address: str
+    listen_port: int
+    db_uri: str
+    templates: TemplatesConfigDict
+    plugins: dict[str, str]
+    enabled_asterisk_modules: NotRequired[dict[str, bool]]
+
+
+_DEFAULT_CONFIG: dict[str, Any] = {
     'config_file': '/etc/wazo-confgend/config.yml',
     'extra_config_files': '/etc/wazo-confgend/conf.d',
     'debug': False,
@@ -43,17 +67,17 @@ _DEFAULT_CONFIG = {
 }
 
 
-def load():
+def load() -> ConfgendConfigDict:
     file_config = read_config_file_hierarchy(_DEFAULT_CONFIG)
     reinterpreted_config = _get_reinterpreted_raw_values(
         ChainMap(file_config, _DEFAULT_CONFIG)
     )
     config = ChainMap(reinterpreted_config, file_config, _DEFAULT_CONFIG)
-    return config
+    return cast(ConfgendConfigDict, config)
 
 
-def _get_reinterpreted_raw_values(config):
-    result = {}
+def _get_reinterpreted_raw_values(config: ChainMap) -> dict[str, Any]:
+    result: dict[str, Any] = {}
 
     if config.get('listen_address') == '*':
         result = {'listen_address': ''}

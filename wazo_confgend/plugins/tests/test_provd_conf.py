@@ -1,8 +1,11 @@
-# Copyright 2019-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2019-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
+
+from __future__ import annotations
 
 import textwrap
 import unittest
+from typing import Any
 from unittest.mock import Mock, patch
 
 from wazo_confgend.generators.tests.util import assert_config_equal
@@ -12,7 +15,7 @@ from ..provd_conf import ProvdNetworkConfGenerator
 
 class TestProvdNetworkConf(unittest.TestCase):
     def setUp(self):
-        dependencies = {'config': {}}
+        dependencies: Any = {'config': {}}
         self.generator = ProvdNetworkConfGenerator(dependencies)
 
     @patch('wazo_confgend.plugins.provd_conf.session_scope')
