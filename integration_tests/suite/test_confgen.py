@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import pathlib
+import socket
 import subprocess
 from collections.abc import Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 from wazo_test_helpers import asset_launching_test_case
 
@@ -139,3 +141,75 @@ class TestConfgenDefaults(BaseTestCase):
     def test_sccp_conf(self):
         completed = self.confgen(["asterisk/sccp.conf"])
         assert completed.returncode == 0
+
+
+class TestSocket(BaseTestCase):
+    filename = 'asterisk/res_parking.conf'
+    cache_path = f'/var/cache/wazo-confgend/{filename}'
+
+    @classmethod
+    def connect(cls):
+        port = cls.service_port(INTERNAL_CONFGEND_PORT, 'confgend')
+        return socket.create_connection(('127.0.0.1', port), timeout=DEFAULT_TIMEOUT)
+
+    @classmethod
+    def request(cls, command):
+        with cls.connect() as connection:
+            connection.sendall(command.encode('utf-8'))
+            with connection.makefile('rb') as response:
+                return response.read().decode('utf-8')
+
+    def write_cache(self, content):
+        self.docker_exec(
+            ['sh', '-c', f"printf '{content}' > {self.cache_path}"],
+            service_name='confgend',
+        )
+
+    def test_request_without_newline(self):
+        assert '[default]' in self.request(self.filename)
+
+    def test_request_with_newline(self):
+        assert '[default]' in self.request(f'{self.filename}\n')
+
+    def test_unknown_file(self):
+        assert self.request('asterisk/unknown.conf') == ''
+
+    def test_malformed_request(self):
+        assert self.request('malformed') == ''
+
+    def test_connection_without_request(self):
+        with self.capture_logs() as captured:
+            with self.connect():
+                pass
+            response = self.request(self.filename)
+
+        assert '[default]' in response
+        assert 'Traceback' not in captured.result()
+
+    def test_idle_connection_does_not_block_the_others(self):
+        with self.connect():
+            assert '[default]' in self.request(self.filename)
+
+    def test_simultaneous_requests(self):
+        expected = self.request(self.filename)
+        count = 30
+
+        with ThreadPoolExecutor(max_workers=count) as executor:
+            responses = list(executor.map(self.request, [self.filename] * count))
+
+        assert responses == [expected] * count
+
+    def test_cached(self):
+        generated = self.request(self.filename)
+        self.write_cache('from cache')
+
+        assert self.request(f'{self.filename} cached') == 'from cache'
+        assert self.request(self.filename) == generated
+        assert self.request(f'{self.filename} cached') == generated
+
+    def test_invalidate(self):
+        generated = self.request(self.filename)
+        self.write_cache('from cache')
+
+        assert self.request(f'{self.filename} invalidate') == ''
+        assert self.request(f'{self.filename} cached') == generated
