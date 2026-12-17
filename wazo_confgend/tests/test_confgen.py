@@ -200,6 +200,15 @@ class TestConfgendFactory(unittest.TestCase):
 
         assert_that(result, equal_to(self.handler.return_value))
 
+    def test_that_the_cached_argument_caches_an_empty_generated_value(self):
+        self.handler.return_value = ''
+        self.get_cached_content.return_value = None
+
+        result = self.factory.generate('test', 'myfile.yml', 'cached')
+
+        assert_that(result, equal_to(''))
+        self.cache.put.assert_called_once_with('test/myfile.yml', '')
+
     def test_the_invalidate_command(self):
         result = self.factory.generate('test', 'myfile.yml', 'invalidate')
 

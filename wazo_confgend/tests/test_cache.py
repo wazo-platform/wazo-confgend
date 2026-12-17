@@ -18,6 +18,11 @@ class TestFileCache(unittest.TestCase):
         self.addCleanup(cache_dir.cleanup)
         self.cache = FileCache(cache_dir.name)
 
+    def test_that_an_empty_content_is_cached(self):
+        self.cache.put(KEY, '')
+
+        assert_that(self.cache.get(KEY), equal_to(''))
+
     def test_that_a_failed_write_keeps_the_previous_content(self):
         self.cache.put(KEY, 'previous content')
 
