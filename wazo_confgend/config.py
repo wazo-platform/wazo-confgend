@@ -1,4 +1,4 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -16,8 +16,30 @@ _DEFAULT_CONFIG = {
     'listen_address': '127.0.0.1',
     'listen_port': 8669,
     'db_uri': 'postgresql://asterisk:proformatique@localhost/asterisk?application_name=wazo-confgend',
-    'templates': {'contextsconf': '/etc/wazo-confgend/templates/contexts.conf'},
-    'plugins': {},
+    'templates': {
+        'contextsconf': '/etc/wazo-confgend/templates/contexts.conf',
+        'modulesconf': '/etc/wazo-confgend/templates/modules.conf.jinja2',
+    },
+    'plugins': {
+        'asterisk.confbridge.conf': 'wazo',
+        'asterisk.features.conf': 'wazo',
+        'asterisk.hep.conf': 'wazo',
+        'asterisk.modules.conf': 'wazo',
+        'asterisk.musiconhold.conf': 'wazo',
+        'asterisk.pjsip.conf': 'wazo',
+        'asterisk.rtp.conf': 'wazo',
+        'provd.network.yml': 'wazo',
+        'wazo.uuid.yml': 'wazo',
+        'phoned.config.yml': 'wazo',
+        'asterisk.queueskills.conf': 'wazo',
+        'asterisk.queueskillrules.conf': 'wazo',
+        'asterisk.queues.conf': 'wazo',
+        'asterisk.res_parking.conf': 'wazo',
+        'asterisk.iax.conf': 'wazo',
+        'asterisk.voicemail.conf': 'wazo',
+        'asterisk.sccp.conf': 'wazo',
+        'asterisk.extensions.conf': 'wazo',
+    },
 }
 
 

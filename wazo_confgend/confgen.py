@@ -11,17 +11,13 @@ from twisted.internet.protocol import Protocol, ServerFactory
 from xivo_dao.helpers.db_utils import session_scope
 
 from wazo_confgend import cache
-from wazo_confgend.asterisk import AsteriskFrontend
 from wazo_confgend.handler import (
     CachedHandlerFactoryDecorator,
-    FrontendHandlerFactory,
     MultiHandlerFactory,
     NullHandlerFactory,
     PluginHandlerFactory,
 )
-from wazo_confgend.phoned import PhonedFrontend
 from wazo_confgend.template import new_template_helper
-from wazo_confgend.wazo import WazoFrontend
 
 logger = logging.getLogger(__name__)
 
@@ -80,18 +76,12 @@ class ConfgendFactory(ServerFactory):
             'config': config,
             'tpl_helper': tpl_helper,
         }
-        frontends = {
-            'asterisk': AsteriskFrontend(config, tpl_helper),
-            'phoned': PhonedFrontend(),
-            'wazo': WazoFrontend(),
-        }
         self._cache = cache.FileCache(cachedir)
         self._handler_factory = MultiHandlerFactory(
             [
                 CachedHandlerFactoryDecorator(
                     PluginHandlerFactory(config, dependencies)
                 ),
-                FrontendHandlerFactory(frontends),
                 NullHandlerFactory(),
             ]
         )
@@ -116,12 +106,12 @@ class ConfgendFactory(ServerFactory):
             ) or self._get_cached_content(cache_key)
 
     def _generate_and_cache(self, cache_key, resource, filename):
-        handler = self._handler_factory.get(resource, filename)
         with session_scope(read_only=True) as session:
             try:
                 session.connection(
                     execution_options={'isolation_level': 'REPEATABLE READ'}
                 )
+                handler = self._handler_factory.get(resource, filename)
                 content = handler()
                 return self._encode_and_cache(cache_key, content)
             except Exception:

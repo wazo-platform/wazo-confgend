@@ -2,19 +2,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-import io
 import unittest
 from unittest.mock import Mock, patch
 
 from hamcrest import assert_that, has_item, is_not, starts_with
 
-from wazo_confgend.generators.queues import QueuesConf
-from wazo_confgend.generators.tests.util import assert_generates_config
+from wazo_confgend.generators.tests.util import assert_config_equal
+
+from ..queues_conf import QueuesConfGenerator
 
 
-class TestQueuesConf(unittest.TestCase):
+class TestQueuesConfGenerator(unittest.TestCase):
     def setUp(self):
-        self.queues_conf = QueuesConf()
+        self.generator = QueuesConfGenerator({})
 
     @patch('xivo_dao.asterisk_conf_dao.find_queue_settings', Mock(return_value=[]))
     @patch(
@@ -24,8 +24,8 @@ class TestQueuesConf(unittest.TestCase):
         'xivo_dao.asterisk_conf_dao.find_queue_members_settings', Mock(return_value=[])
     )
     def test_empty_sections(self):
-        assert_generates_config(
-            self.queues_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [general]
         ''',
@@ -41,8 +41,8 @@ class TestQueuesConf(unittest.TestCase):
             {'var_name': 'autofill', 'var_val': 'no'},
         ]
 
-        assert_generates_config(
-            self.queues_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [general]
             autofill = no
@@ -70,8 +70,8 @@ class TestQueuesConf(unittest.TestCase):
             ('iface', '2', 'name', 'state_iface'),
         ]
 
-        assert_generates_config(
-            self.queues_conf,
+        assert_config_equal(
+            self.generator.generate(),
             '''
             [general]
 
@@ -98,10 +98,8 @@ class TestQueuesConf(unittest.TestCase):
         find_queue_settings.return_value = [
             {'name': 'q1', 'label': 'Sales\nextra = line', 'wrapuptime': 0}
         ]
-        output = io.StringIO()
 
-        self.queues_conf.generate(output)
+        lines = self.generator.generate().split('\n')
 
-        lines = output.getvalue().split('\n')
         assert_that(lines, is_not(has_item(starts_with('extra'))))
         assert_that(lines, has_item('; Salesextra = line'))

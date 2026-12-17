@@ -1,4 +1,4 @@
-# Copyright 2016-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
@@ -44,19 +44,25 @@ class BaseTestCase(asset_launching_test_case.AssetLaunchingTestCase):
         host = "127.0.0.1"
         port = cls.service_port(INTERNAL_CONFGEND_PORT, 'confgend')
         timeout = DEFAULT_CONFGEND_CLIENT_TIMEOUT
-        return run(
-            [
-                "wazo-confgen",
-                "--port",
-                str(port),
-                "--host",
-                host,
-                "--timeout",
-                str(timeout),
-                *args,
-            ],
-            timeout,
-        )
+        with cls.capture_logs() as captured:
+            completed = run(
+                [
+                    "wazo-confgen",
+                    "--port",
+                    str(port),
+                    "--host",
+                    host,
+                    "--timeout",
+                    str(timeout),
+                    *args,
+                ],
+                timeout,
+            )
+        logs = captured.result()
+        assert f"serving {args[0]}" in logs
+        assert f"No handler found for {args[0]}" not in logs
+        assert "unexpected error raised by handler" not in logs
+        return completed
 
 
 class TestConfgenDefaults(BaseTestCase):
@@ -64,8 +70,12 @@ class TestConfgenDefaults(BaseTestCase):
         completed = self.confgen(["wazo/uuid.yml"])
         assert completed.returncode == 0
 
-    def test_provd_config_yml(self):
-        completed = self.confgen(["provd/config.yml"])
+    def test_phoned_config_yml(self):
+        completed = self.confgen(["phoned/config.yml"])
+        assert completed.returncode == 0
+
+    def test_provd_network_yml(self):
+        completed = self.confgen(["provd/network.yml"])
         assert completed.returncode == 0
 
     def test_pjsip_conf(self):

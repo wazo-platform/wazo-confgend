@@ -1,12 +1,14 @@
-# Copyright 2013-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2013-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
+
+from io import StringIO
 
 from xivo_dao import asterisk_conf_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter
 
 
-class QueuesConf:
+class QueuesConfGenerator:
     _ignored_keys = [
         'name',
         'label',
@@ -14,7 +16,11 @@ class QueuesConf:
         'commented',
     ]
 
-    def generate(self, output):
+    def __init__(self, dependencies):
+        pass
+
+    def generate(self):
+        output = StringIO()
         writer = AsteriskFileWriter(output)
 
         writer.write_section('general')
@@ -37,3 +43,5 @@ class QueuesConf:
             )
             for values in queuemember_settings:
                 writer.write_option('member', ','.join(values))
+
+        return output.getvalue()

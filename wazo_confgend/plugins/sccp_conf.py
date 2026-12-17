@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
+from io import StringIO
 from operator import itemgetter
 
 from xivo_dao import asterisk_conf_dao
@@ -14,7 +15,17 @@ _GUEST_LINE_NAME = 'guestline'
 ABSOLUTE_CHANNEL_TIMEOUT = '36000'
 
 
-class SccpConf:
+class SccpConfGenerator:
+    def __init__(self, dependencies):
+        pass
+
+    def generate(self):
+        output = StringIO()
+        _SccpConf().generate(output)
+        return output.getvalue()
+
+
+class _SccpConf:
     def __init__(self):
         self._sccpgeneralsettings = asterisk_conf_dao.find_sccp_general_settings()
         self._sccpline = asterisk_conf_dao.find_sccp_line_settings()

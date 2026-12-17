@@ -1,4 +1,4 @@
-# Copyright 2015-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -9,20 +9,20 @@ from unittest.mock import Mock, patch
 import yaml
 from hamcrest import assert_that, equal_to
 
-from ..wazo import WazoFrontend
+from ..wazo_conf import WazoUUIDConfGenerator
 
 MockedInfo = namedtuple('MockedInfo', ['uuid'])
 
 
 class TestUUIDyml(unittest.TestCase):
     @patch(
-        'wazo_confgend.wazo.infos_dao.get',
+        'wazo_confgend.plugins.wazo_conf.infos_dao.get',
         Mock(return_value=MockedInfo(uuid='sentinel-uuid')),
     )
     def test_uuid_yml(self):
-        frontend = WazoFrontend()
+        generator = WazoUUIDConfGenerator({})
 
-        result = frontend.uuid_yml()
+        result = generator.generate()
 
         expected = {
             'uuid': 'sentinel-uuid',

@@ -1,19 +1,23 @@
-# Copyright 2015-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
+
+from io import StringIO
 
 from xivo_dao.resources.parking_lot import dao as parking_lot_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter
 
 
-class ResParkingConf:
-    def __init__(self):
-        self._parking_lots = parking_lot_dao.find_all_by()
+class ResParkingConfGenerator:
+    def __init__(self, dependencies):
+        pass
 
-    def generate(self, output):
+    def generate(self):
+        output = StringIO()
         ast_file = AsteriskFileWriter(output)
         self._generate_default_parking_lot(ast_file)
         self._generate_parking_lots(ast_file)
+        return output.getvalue()
 
     def _generate_default_parking_lot(self, ast_file):
         section = 'default'
@@ -25,7 +29,7 @@ class ResParkingConf:
         ast_file.write_options(options)
 
     def _generate_parking_lots(self, ast_file):
-        for parking_lot in self._parking_lots:
+        for parking_lot in parking_lot_dao.find_all_by():
             if not parking_lot.extensions:
                 continue
 

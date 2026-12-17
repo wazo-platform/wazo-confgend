@@ -1,4 +1,4 @@
-# Copyright 2015-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2015-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
@@ -8,17 +8,17 @@ from unittest.mock import patch
 import yaml
 from hamcrest import assert_that, equal_to
 
-from ..phoned import PhonedFrontend
+from ..phoned_conf import PhonedConfGenerator
 
 
-class TestDirdFrontend(unittest.TestCase):
-    @patch('wazo_confgend.phoned.phone_access_dao')
+class TestPhonedConfGenerator(unittest.TestCase):
+    @patch('wazo_confgend.plugins.phoned_conf.phone_access_dao')
     def test_config_yml(self, mock_phone_access_dao):
         authorized_subnets = ['169.254.0.0/16']
         mock_phone_access_dao.get_authorized_subnets.return_value = authorized_subnets
-        frontend = PhonedFrontend()
+        generator = PhonedConfGenerator({})
 
-        result = frontend.config_yml()
+        result = generator.generate()
 
         expected = {'rest_api': {'authorized_subnets': authorized_subnets}}
 

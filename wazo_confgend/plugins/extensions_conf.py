@@ -3,6 +3,7 @@
 
 import configparser
 import logging
+from io import StringIO
 
 from xivo import xivo_helpers
 from xivo_dao import asterisk_conf_dao
@@ -10,6 +11,7 @@ from xivo_dao.resources.ivr import dao as ivr_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter, strip_control_characters
 from wazo_confgend.helpers.asterisk import asterisk_parser
+from wazo_confgend.hints.generator import HintGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +49,20 @@ DEFAULT_EXTENFEATURES = {
     'groupmemberjoin': 'GoSub(group-member-join,s,1(${EXTEN:3}))',
     'groupmemberleave': 'GoSub(group-member-leave,s,1(${EXTEN:3}))',
 }
+
+
+class ExtensionsConfGenerator:
+    def __init__(self, dependencies):
+        self._contextsconf = dependencies['config']['templates']['contextsconf']
+        self._tpl_helper = dependencies['tpl_helper']
+
+    def generate(self):
+        output = StringIO()
+        extensions_conf = _ExtensionsConf(
+            self._contextsconf, HintGenerator.build(), self._tpl_helper
+        )
+        extensions_conf.generate(output)
+        return output.getvalue()
 
 
 class ExtensionGenerator:
@@ -98,7 +114,7 @@ extension_generators = {
 }
 
 
-class ExtensionsConf:
+class _ExtensionsConf:
     def __init__(self, contextsconf, hint_generator, tpl_helper):
         self.contextsconf = contextsconf
         self.hint_generator = hint_generator
@@ -183,8 +199,6 @@ class ExtensionsConf:
 
         self._generate_extension_features(conf, xfeatures, ast_writer)
         self._generate_ivr(output)
-
-        return output.getvalue()
 
     def _generate_extension_features(self, conf, xfeatures, ast_writer):
         # XiVO features

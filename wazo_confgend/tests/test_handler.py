@@ -1,4 +1,4 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # Copyright (C) 2016 Proformatique Inc.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -11,7 +11,6 @@ from hamcrest import assert_that, calling, equal_to, none, raises
 
 from ..handler import (
     CachedHandlerFactoryDecorator,
-    FrontendHandlerFactory,
     MultiHandlerFactory,
     NoSuchHandler,
     NullHandlerFactory,
@@ -114,41 +113,6 @@ class TestPluginHandlerFactory(TestCase):
         result = factory.get(resource, filename)
 
         assert_that(result, equal_to(handler))
-
-
-class TestFrontendHandlerFactory(TestCase):
-    def test_given_no_frontend_found_when_get_then_raise(self):
-        resource = 'resource'
-        filename = 'filename'
-        frontends = {}
-        factory = FrontendHandlerFactory(frontends)
-
-        assert_that(
-            calling(factory.get).with_args(resource, filename), raises(NoSuchHandler)
-        )
-
-    def test_given_frontend_has_no_callback_when_get_then_raise(self):
-        resource = 'resource'
-        filename = 'filename'
-        frontend = Mock()
-        del frontend.filename
-        frontends = {'resource': frontend}
-        factory = FrontendHandlerFactory(frontends)
-
-        assert_that(
-            calling(factory.get).with_args(resource, filename), raises(NoSuchHandler)
-        )
-
-    def test_given_frontend_found_when_get_then_return_frontend(self):
-        resource = 'resource'
-        filename = 'filename'
-        frontend = Mock()
-        frontends = {'resource': frontend}
-        factory = FrontendHandlerFactory(frontends)
-
-        result = factory.get(resource, filename)
-
-        assert_that(result, equal_to(frontend.filename))
 
 
 class TestNullHandlerFactory(TestCase):

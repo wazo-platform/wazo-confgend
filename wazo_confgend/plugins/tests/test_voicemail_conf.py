@@ -10,13 +10,17 @@ from unittest.mock import Mock, patch
 from hamcrest import assert_that, equal_to, has_item, is_not, starts_with
 from xivo_dao.alchemy.voicemail import Voicemail
 
-from wazo_confgend.generators.tests.util import assert_generates_config
-from wazo_confgend.generators.voicemail import VoicemailConf, VoicemailGenerator
+from wazo_confgend.generators.tests.util import (
+    assert_config_equal,
+    assert_generates_config,
+)
+
+from ..voicemail_conf import VoicemailConfGenerator, _VoicemailConf, _VoicemailGenerator
 
 
 class TestVoicemailGenerator(unittest.TestCase):
     def test_given_no_voicemails_when_generating_then_generates_nothing(self):
-        generator = VoicemailGenerator([])
+        generator = _VoicemailGenerator([])
 
         output = generator.generate()
 
@@ -25,7 +29,7 @@ class TestVoicemailGenerator(unittest.TestCase):
     def test_given_voicemail_with_minimal_parameters_when_generating_then_generates_one_entry(
         self,
     ):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='myvoicemail', number='1000', context='default', options=[]
@@ -47,7 +51,7 @@ class TestVoicemailGenerator(unittest.TestCase):
     def test_given_voicemail_with_all_parameters_when_generating_then_generates_one_entry(
         self,
     ):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='myvoicemail',
@@ -81,7 +85,7 @@ class TestVoicemailGenerator(unittest.TestCase):
     def test_given_voicemail_parameter_with_special_characters_when_generating_then_escapes_characters(
         self,
     ):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='myvoicemail',
@@ -108,7 +112,7 @@ class TestVoicemailGenerator(unittest.TestCase):
     def test_given_two_voicemails_in_same_context_when_generating_then_generates_two_entries(
         self,
     ):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='myvoicemail', number='1000', context='default', options=[]
@@ -134,7 +138,7 @@ class TestVoicemailGenerator(unittest.TestCase):
     def test_given_two_voicemails_in_different_contexts_when_generating_then_generates_two_contexts(
         self,
     ):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='myvoicemail', number='1000', context='default', options=[]
@@ -160,7 +164,7 @@ class TestVoicemailGenerator(unittest.TestCase):
         assert_that(output, equal_to(expected))
 
     def test_given_voicemail_with_line_breaks_when_generating_then_one_line(self):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [
                 Voicemail(
                     name='x\ny',
@@ -186,7 +190,7 @@ class TestVoicemailGenerator(unittest.TestCase):
         assert_that(output.split('\n'), is_not(has_item(starts_with('extra'))))
 
     def test_given_context_with_line_break_when_generating_then_one_line(self):
-        generator = VoicemailGenerator(
+        generator = _VoicemailGenerator(
             [Voicemail(name='n', number='1000', context='c\nextra = line', options=[])]
         )
 
@@ -201,10 +205,10 @@ class TestVoicemailConf(unittest.TestCase):
         Mock(return_value=[]),
     )
     def setUp(self):
-        self.voicemail_generator = Mock(VoicemailGenerator)
+        self.voicemail_generator = Mock(_VoicemailGenerator)
         self.voicemail_generator.generate.return_value = ''
 
-        self.voicemail_conf = VoicemailConf(self.voicemail_generator)
+        self.voicemail_conf = _VoicemailConf(self.voicemail_generator)
         self.voicemail_conf._voicemail_settings = []
 
     def test_empty_sections(self):
@@ -222,9 +226,9 @@ class TestVoicemailConf(unittest.TestCase):
         Mock(return_value=[]),
     )
     def test_non_ascii_voicemail(self):
-        voicemail_generator = Mock(VoicemailGenerator)
+        voicemail_generator = Mock(_VoicemailGenerator)
         voicemail_generator.generate.return_value = '[defaulté]'
-        voicemail_conf = VoicemailConf(voicemail_generator)
+        voicemail_conf = _VoicemailConf(voicemail_generator)
         voicemail_conf._voicemail_settings = []
 
         assert_generates_config(
@@ -301,5 +305,34 @@ class TestVoicemailConf(unittest.TestCase):
 
             [default]
             1000 => ,myvoicemail,,,
+        ''',
+        )
+
+
+class TestVoicemailConfGenerator(unittest.TestCase):
+    @patch('xivo_dao.resources.voicemail.dao.find_all_by')
+    @patch('xivo_dao.asterisk_conf_dao.find_voicemail_general_settings')
+    def test_generate_again_after_a_change(self, find_general_settings, find_all_by):
+        find_general_settings.return_value = []
+        find_all_by.return_value = []
+        generator = VoicemailConfGenerator({})
+        generator.generate()
+        find_general_settings.return_value = [
+            {'category': 'general', 'var_name': 'foo', 'var_val': 'bar'}
+        ]
+        find_all_by.return_value = [
+            Voicemail(name='n', number='1000', context='default', options=[])
+        ]
+
+        assert_config_equal(
+            generator.generate(),
+            '''
+            [general]
+            foo = bar
+
+            [zonemessages]
+
+            [default]
+            1000 => ,n,,,deletevoicemail=no
         ''',
         )

@@ -103,7 +103,6 @@ class TestConfgen(unittest.TestCase):
 class TestConfgendFactory(unittest.TestCase):
     def setUp(self):
         config = {
-            'templates': {'contextsconf': ''},
             'plugins': {},
         }
         cachedir = tempfile.gettempdir()
@@ -150,6 +149,14 @@ class TestConfgendFactory(unittest.TestCase):
         result = self.factory.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to(self.get_cached_content.return_value))
+
+    def test_that_error_on_plugin_load_returns_cached_value(self):
+        self.handler_factory.get.side_effect = ImportError
+        self.get_cached_content.return_value = 'cached content'
+
+        result = self.factory.generate('test', 'myfile.yml')
+
+        assert_that(result, equal_to('cached content'))
 
     def test_that_the_cached_argument_returns_the_cached_value(self):
         self.handler.return_value = 'some content'
