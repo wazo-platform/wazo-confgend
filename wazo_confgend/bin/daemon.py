@@ -1,7 +1,11 @@
-# Copyright 2016-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
+
 import logging
+from collections.abc import Callable
+from typing import Any
 
 import xivo_dao
 from twisted.application import internet, service
@@ -15,7 +19,7 @@ from wazo_confgend.config import load as load_config
 logger = logging.getLogger(__name__)
 
 
-def main():
+def main() -> None:
     config = load_config()
 
     xivo_logging.setup_logging(
@@ -35,7 +39,7 @@ def main():
     reactor.run()
 
 
-def twisted_application():
+def twisted_application() -> Any:
     config = load_config()
 
     xivo_logging.setup_logging(
@@ -56,5 +60,5 @@ def twisted_application():
 
 
 # given in command line to redirect logs to standard logging
-def twistd_logs():
+def twistd_logs() -> Callable[[dict[str, Any]], None]:
     return log.PythonLoggingObserver().emit

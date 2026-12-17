@@ -87,7 +87,7 @@ class TestPluginHandlerFactory(TestCase):
         stevedore_driver.DriverManager.side_effect = RuntimeError
         resource = 'resource'
         filename = 'filename'
-        config = {'plugins': {'resource.filename': s.driver_name}}
+        config: Any = {'plugins': {'resource.filename': s.driver_name}}
         factory = PluginHandlerFactory(config, s.dependencies)
 
         assert_that(
@@ -109,7 +109,7 @@ class TestPluginHandlerFactory(TestCase):
         handler = stevedore_driver.DriverManager.return_value.driver.generate = Mock()
         resource = 'resource'
         filename = 'filename'
-        config = {'plugins': {'resource.filename': s.driver_name}}
+        config: Any = {'plugins': {'resource.filename': s.driver_name}}
         factory = PluginHandlerFactory(config, s.dependencies)
 
         result = factory.get(resource, filename)
