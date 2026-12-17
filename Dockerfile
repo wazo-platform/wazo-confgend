@@ -13,7 +13,6 @@ RUN pip install -r requirements.txt
 
 COPY MANIFEST.in /usr/local/src/wazo-confgend/
 COPY setup.py /usr/local/src/wazo-confgend/
-COPY bin /usr/local/src/wazo-confgend/bin
 COPY wazo_confgend /usr/local/src/wazo-confgend/wazo_confgend
 RUN python3 -m pip install .
 

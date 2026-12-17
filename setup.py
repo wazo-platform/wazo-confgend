@@ -14,9 +14,9 @@ setup(
     license='GPLv3',
     include_package_data=True,
     packages=find_packages(),
-    scripts=['bin/wazo-confgend'],
     entry_points={
         'console_scripts': [
+            'wazo-confgend=wazo_confgend.main:main',
             'wazo-confgend-wait=wazo_confgend.wait:main',
         ],
         'wazo_confgend.asterisk.confbridge.conf': [
