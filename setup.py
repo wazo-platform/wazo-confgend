@@ -16,6 +16,9 @@ setup(
     packages=find_packages(),
     scripts=['bin/wazo-confgend'],
     entry_points={
+        'console_scripts': [
+            'wazo-confgend-wait=wazo_confgend.wait:main',
+        ],
         'wazo_confgend.asterisk.confbridge.conf': [
             'wazo = wazo_confgend.plugins.confbridge_conf:ConfBridgeConfGenerator',
         ],

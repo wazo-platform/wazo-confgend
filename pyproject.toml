@@ -46,7 +46,6 @@ module = [
     "hamcrest.*",
     "sqlalchemy.*",
     "stevedore.*",
-    "twisted.*",
     "wazo_test_helpers.*",
     "xivo_dao.*",
 ]

@@ -1,13 +1,15 @@
 [Unit]
 Description=wazo-confgend server
 After=network.target postgresql.service
-Before=monit.service
+StartLimitBurst=15
+StartLimitIntervalSec=150
 
 [Service]
-Type=forking
-ExecStartPre=/usr/bin/install -d -o wazo-confgend -g wazo-confgend /run/wazo-confgend
-ExecStart=/usr/bin/twistd3 --pidfile=/run/wazo-confgend/wazo-confgend.pid --rundir=/ --uid=wazo-confgend --gid=wazo-confgend --python=/usr/bin/wazo-confgend --no_save --logger wazo_confgend.bin.daemon.twistd_logs
-PIDFile=/run/wazo-confgend/wazo-confgend.pid
+ExecStart=/usr/bin/wazo-confgend
+ExecStartPost=/usr/bin/wazo-confgend-wait
+UMask=0077
+Restart=on-failure
+RestartSec=5
 SyslogIdentifier=wazo-confgend
 
 [Install]
