@@ -1,8 +1,8 @@
-# Copyright 2010-2022 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2010-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-import os.path
+import os
 
 
 class Cache:
@@ -44,8 +44,10 @@ class FileCache(Cache):
                 os.makedirs(dir)
             except Exception:
                 return False
-        with open(path, 'w') as f:
+        tmp_path = f'{path}.tmp'
+        with open(tmp_path, 'w') as f:
             f.write(value)
+        os.replace(tmp_path, path)
         return True
 
     def _get_path_from_key(self, key):
