@@ -1,23 +1,27 @@
-# Copyright 2018-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
+from collections.abc import Mapping
 from io import StringIO
+from typing import Any, TextIO
 
 from xivo_dao import asterisk_conf_dao
 from xivo_dao.resources.asterisk_file import dao as asterisk_file_dao
 from xivo_dao.resources.pjsip_transport import dao as transport_dao
 
 from wazo_confgend.generators.util import AsteriskFileWriter
+from wazo_confgend.types import Dependencies
 
 from ..helpers.asterisk import AsteriskFileGenerator
 
 
 class PJSIPConfGenerator:
-    def __init__(self, dependencies):
+    def __init__(self, dependencies: Dependencies) -> None:
         pass
 
-    def generate(self):
+    def generate(self) -> str:
         asterisk_file_generator = AsteriskFileGenerator(asterisk_file_dao)
         output = StringIO()
         asterisk_file_generator.generate(
@@ -32,7 +36,7 @@ class PJSIPConfGenerator:
         self.generate_meeting_guests(output)
         return output.getvalue()
 
-    def generate_transports(self, output):
+    def generate_transports(self, output: TextIO) -> None:
         writer = AsteriskFileWriter(output)
         transports = transport_dao.search()
         for transport in transports.items:
@@ -40,25 +44,27 @@ class PJSIPConfGenerator:
             writer.write_option('type', 'transport')
             writer.write_options(transport.options)
 
-    def generate_lines(self, output):
+    def generate_lines(self, output: TextIO) -> None:
         writer = AsteriskFileWriter(output)
         endpoints = asterisk_conf_dao.find_sip_user_settings()
         for endpoint in endpoints:
             self._write_simple_endpoint(writer, endpoint)
 
-    def generate_meeting_guests(self, output):
+    def generate_meeting_guests(self, output: TextIO) -> None:
         writer = AsteriskFileWriter(output)
         endpoints = asterisk_conf_dao.find_sip_meeting_guests_settings()
         for endpoint in endpoints:
             self._write_simple_endpoint(writer, endpoint)
 
-    def _write_simple_endpoint(self, writer, endpoint):
+    def _write_simple_endpoint(
+        self, writer: AsteriskFileWriter, endpoint: Mapping[str, Any]
+    ) -> None:
         name = endpoint['name']
         label = endpoint.get('label')
         endpoint_section_options = endpoint.get('endpoint_section_options', [])
         writer.write_section(name, comment=label)
         writer.write_options(endpoint_section_options)
-        sections = {}
+        sections: dict[str, str] = {}
         for key, value in endpoint_section_options:
             if key == 'auth':
                 sections['auth_section_options'] = value
@@ -69,7 +75,7 @@ class PJSIPConfGenerator:
             writer.write_section(sections[key])
             writer.write_options(endpoint.get(key, []))
 
-    def generate_trunks(self, output):
+    def generate_trunks(self, output: TextIO) -> None:
         writer = AsteriskFileWriter(output)
         endpoints = asterisk_conf_dao.find_sip_trunk_settings()
         for endpoint in endpoints:
