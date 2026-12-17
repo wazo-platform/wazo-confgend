@@ -37,5 +37,10 @@ module = [
 ]
 ignore_missing_imports = true
 
+# Tests only give the dependencies and the settings they need
+[[tool.mypy.overrides]]
+module = ["*.tests.*"]
+disable_error_code = ["arg-type", "typeddict-item"]
+
 [tool.pytest]
 testpaths = ["wazo_confgend"]
