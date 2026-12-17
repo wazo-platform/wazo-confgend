@@ -19,6 +19,7 @@ class ConfgendConfigDict(TypedDict):
     config_file: str
     extra_config_files: str
     debug: bool
+    user: str
     log_level: int
     log_filename: str
     cache: str
@@ -34,6 +35,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     'config_file': '/etc/wazo-confgend/config.yml',
     'extra_config_files': '/etc/wazo-confgend/conf.d',
     'debug': False,
+    'user': 'wazo-confgend',
     'log_level': 'info',
     'log_filename': '/var/log/wazo-confgend.log',
     'cache': '/var/cache/wazo-confgend',

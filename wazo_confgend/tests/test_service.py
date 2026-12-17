@@ -11,7 +11,7 @@ from unittest.mock import Mock, call, patch
 
 from hamcrest import assert_that, calling, contains_exactly, equal_to, raises
 
-from ..confgen import Confgen, ConfgendFactory
+from ..service import ConfgendService
 
 
 def sample_unicode_string(length):
@@ -40,85 +40,80 @@ def sample_unicode_string(length):
     return ''.join(chr(random.choice(select_range())) for i in range(length))
 
 
-class TestConfgen(unittest.TestCase):
+class TestHandleRequest(unittest.TestCase):
     def setUp(self):
-        self.factory = Mock()
-        self.transport = Mock()
-        self.protocol = Confgen()
-        self.protocol.factory = self.factory
-        self.protocol.transport = self.transport
+        config: Any = {'plugins': {}}
+        self.service = ConfgendService(tempfile.gettempdir(), config)
+        self.generate = Mock(return_value='some content')
+        self.service.generate = self.generate  # type: ignore[method-assign]
 
-    def test_receive_command(self):
-        cmd = b'resource/filename.conf\n'
+    def test_request(self):
+        result = self.service.handle_request(b'resource/filename.conf\n')
 
-        self.protocol.dataReceived(cmd)
+        assert_that(result, equal_to(b'some content'))
+        self.generate.assert_called_once_with('resource', 'filename.conf')
 
-        self.factory.generate.assert_called_once_with('resource', 'filename.conf')
-        self.transport.write.assert_called_once_with(
-            self.factory.generate.return_value.encode("utf-8")
-        )
+    def test_request_no_result(self):
+        self.generate.return_value = None
 
-    def test_receive_command_no_result(self):
-        self.factory.generate.return_value = None
-        cmd = b'resource/filename.conf\n'
+        result = self.service.handle_request(b'resource/filename.conf\n')
 
-        self.protocol.dataReceived(cmd)
+        assert_that(result, equal_to(b''))
 
-        self.factory.generate.assert_called_once_with('resource', 'filename.conf')
-        self.transport.write.assert_not_called()
+    def test_request_with_arguments(self):
+        self.service.handle_request(b'resource/filename.conf  arg1    arg2\n')
 
-    def test_receive_with_arguments(self):
-        cmd = b'resource/filename.conf  arg1    arg2\n'
-
-        self.protocol.dataReceived(cmd)
-
-        self.factory.generate.assert_called_once_with(
+        self.generate.assert_called_once_with(
             'resource', 'filename.conf', 'arg1', 'arg2'
         )
-        self.transport.write.assert_called_once_with(
-            self.factory.generate.return_value.encode("utf-8")
-        )
 
-    def test_receive_unicode(self):
+    def test_request_without_resource(self):
+        result = self.service.handle_request(b'filename.conf\n')
+
+        assert_that(result, equal_to(b''))
+        self.generate.assert_not_called()
+
+    def test_request_unicode(self):
         # randomly generated unicode string using sample_unicode_string
         filename = r'·ʹ©᛫¨Łã&ͻ!ͻͺ΄ÛͼⱧŎΌÁΌΌëŏᚵᛟⱦⱲ;×ᛘ&ǲ#ǒŽȸ¾ÝȗșΌýΌ#΄%ͽœͲgΌⱴͻÀOⱨΌ{ʹ±GǀᛊΌ!0͵ƕⱹͺⱤºⱪͷΌⱰᚩ#Ƶ#ÙᛊªÖʹ·ͼÑXƍ§Ɔ+ⱴ!§¤Vͷ£'
-        cmd = f"resource/{filename}.conf arg1 arg2\n"
-        self.protocol.dataReceived(cmd.encode("utf-8"))
-        print(self.factory.generate.mock_calls)
-        self.factory.generate.assert_called_with(
-            'resource', f"{filename}.conf", 'arg1', 'arg2'
-        )
-        self.transport.write.assert_called_with(
-            self.factory.generate.return_value.encode("utf-8")
+        self.generate.return_value = filename
+
+        result = self.service.handle_request(
+            f'resource/{filename}.conf arg1 arg2\n'.encode()
         )
 
-    def test_receive_bad_encoding(self):
+        assert_that(result, equal_to(filename.encode('utf-8')))
+        self.generate.assert_called_once_with(
+            'resource', f'{filename}.conf', 'arg1', 'arg2'
+        )
+
+    def test_request_bad_encoding(self):
         # test behavior when receiving non-utf-8 garbage
         # generated using os.urandom(20)
         cmd = b'\xferD\x86jJ)\xbf?\xdc\xfe\xa3\xf6l\xbd\x8cs\x0b\xdb\xa4'
         assert_that(
-            calling(self.protocol.dataReceived).with_args(cmd),
+            calling(self.service.handle_request).with_args(cmd),
             raises(UnicodeDecodeError),
         )
 
 
-class TestConfgendFactory(unittest.TestCase):
+class TestGenerate(unittest.TestCase):
     def setUp(self):
         config: Any = {
             'plugins': {},
         }
         cachedir = tempfile.gettempdir()
 
-        self.factory = ConfgendFactory(cachedir, config)
-        self.factory._handler_factory = self.handler_factory = Mock()
+        self.service = ConfgendService(cachedir, config)
+        self.service._handler_factory = self.handler_factory = Mock()
         self.handler = self.handler_factory.get.return_value
         self.get_cached_content = Mock()
-        self.factory._get_cached_content = (  # type: ignore[method-assign]
+        self.service._get_cached_content = (  # type: ignore[method-assign]
             self.get_cached_content
         )
-        self.cache = self.factory._cache = Mock()
+        self.cache = self.service._cache = Mock()
 
-        session_scope_patcher = patch('wazo_confgend.confgen.session_scope')
+        session_scope_patcher = patch('wazo_confgend.service.session_scope')
         session_scope = session_scope_patcher.start()
         self.addCleanup(session_scope_patcher.stop)
         self.session = session_scope.return_value.__enter__.return_value
@@ -128,7 +123,7 @@ class TestConfgendFactory(unittest.TestCase):
         calls.attach_mock(self.session.connection, 'connection')
         calls.attach_mock(self.handler, 'handler')
 
-        self.factory.generate('test', 'myfile.yml')
+        self.service.generate('test', 'myfile.yml')
 
         assert_that(
             calls.mock_calls,
@@ -143,7 +138,7 @@ class TestConfgendFactory(unittest.TestCase):
     def test_generate_from_handler(self):
         self.handler.return_value = 'some content'
 
-        result = self.factory.generate('test', 'myfile.yml')
+        result = self.service.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to(self.handler.return_value))
 
@@ -151,7 +146,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.side_effect = Exception
         self.get_cached_content.return_value = 'cached content'
 
-        result = self.factory.generate('test', 'myfile.yml')
+        result = self.service.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to(self.get_cached_content.return_value))
 
@@ -159,7 +154,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler_factory.get.side_effect = ImportError
         self.get_cached_content.return_value = 'cached content'
 
-        result = self.factory.generate('test', 'myfile.yml')
+        result = self.service.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to('cached content'))
 
@@ -167,7 +162,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.return_value = ''
         self.get_cached_content.return_value = 'cached content'
 
-        result = self.factory.generate('test', 'myfile.yml')
+        result = self.service.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to(''))
         self.cache.put.assert_called_once_with('test/myfile.yml', '')
@@ -176,7 +171,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.return_value = None
         self.get_cached_content.return_value = 'cached content'
 
-        result = self.factory.generate('test', 'myfile.yml')
+        result = self.service.generate('test', 'myfile.yml')
 
         assert_that(result, equal_to('cached content'))
         self.cache.put.assert_not_called()
@@ -184,7 +179,7 @@ class TestConfgendFactory(unittest.TestCase):
     def test_that_the_cached_argument_returns_an_empty_cached_value(self):
         self.get_cached_content.return_value = ''
 
-        result = self.factory.generate('test', 'myfile.yml', 'cached')
+        result = self.service.generate('test', 'myfile.yml', 'cached')
 
         assert_that(result, equal_to(''))
         self.handler.assert_not_called()
@@ -193,7 +188,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.return_value = 'some content'
         self.get_cached_content.return_value = 'cached content'
 
-        result = self.factory.generate('test', 'myfile.yml', 'cached')
+        result = self.service.generate('test', 'myfile.yml', 'cached')
 
         assert_that(result, equal_to(self.get_cached_content.return_value))
 
@@ -201,7 +196,7 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.return_value = 'some content'
         self.get_cached_content.return_value = None
 
-        result = self.factory.generate('test', 'myfile.yml', 'cached')
+        result = self.service.generate('test', 'myfile.yml', 'cached')
 
         assert_that(result, equal_to(self.handler.return_value))
 
@@ -209,13 +204,13 @@ class TestConfgendFactory(unittest.TestCase):
         self.handler.return_value = ''
         self.get_cached_content.return_value = None
 
-        result = self.factory.generate('test', 'myfile.yml', 'cached')
+        result = self.service.generate('test', 'myfile.yml', 'cached')
 
         assert_that(result, equal_to(''))
         self.cache.put.assert_called_once_with('test/myfile.yml', '')
 
     def test_the_invalidate_command(self):
-        result = self.factory.generate('test', 'myfile.yml', 'invalidate')
+        result = self.service.generate('test', 'myfile.yml', 'invalidate')
 
         assert_that(result, equal_to(None))
         self.cache.invalidate.assert_called_once_with('test/myfile.yml')

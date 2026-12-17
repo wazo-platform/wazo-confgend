@@ -6,8 +6,6 @@ from __future__ import annotations
 import logging
 import time
 
-import twisted.python.failure
-from twisted.internet.protocol import Protocol, ServerFactory
 from xivo_dao.helpers.db_utils import session_scope
 
 from wazo_confgend import cache
@@ -24,56 +22,7 @@ from wazo_confgend.types import Dependencies
 logger = logging.getLogger(__name__)
 
 
-class Confgen(Protocol):
-    factory: ConfgendFactory
-
-    def connectionMade(self) -> None:
-        logger.info("connection established")
-
-    def connectionLost(self, reason: twisted.python.failure.Failure) -> None:
-        logger.info("connection lost: %s", reason.getErrorMessage())
-        super().connectionLost(reason=reason)
-
-    def commandReceived(self, cmd: str, args: list[str]) -> None:
-        logger.debug(
-            "command received cmd_length=%d, args_count=%d", len(cmd), len(args)
-        )
-        try:
-            resource, filename = cmd.split('/')
-        except ValueError:
-            logger.error("cannot split %s", cmd)
-            return
-
-        content = self.factory.generate(resource, filename, *args)
-        if content:
-            self.transport.write(content.encode("utf-8"))
-
-    def dataReceived(self, data: bytes) -> None:
-        logger.debug("data received bytes_count=%d", len(data))
-
-        text = data.decode("utf-8")
-        try:
-            t1 = time.time()
-            line = text.replace('\n', '')
-
-            if ' ' in line:
-                cmd, trailing = line.split(' ', 1)
-                args = [arg for arg in trailing.split(' ') if arg]
-            else:
-                cmd, args = line, []
-
-            self.commandReceived(cmd, args)
-
-            t2 = time.time()
-
-            logger.info("serving %s in %.3f seconds", line, t2 - t1)
-        finally:
-            self.transport.loseConnection()
-
-
-class ConfgendFactory(ServerFactory):
-    protocol = Confgen
-
+class ConfgendService:
     def __init__(self, cachedir: str, config: ConfgendConfigDict) -> None:
         tpl_helper = new_template_helper()
         dependencies: Dependencies = {
@@ -89,6 +38,34 @@ class ConfgendFactory(ServerFactory):
                 NullHandlerFactory(),
             ]
         )
+
+    def handle_request(self, data: bytes) -> bytes:
+        t1 = time.time()
+        line = data.decode('utf-8').replace('\n', '')
+
+        if ' ' in line:
+            cmd, trailing = line.split(' ', 1)
+            args = [arg for arg in trailing.split(' ') if arg]
+        else:
+            cmd, args = line, []
+
+        content = self._handle_command(cmd, args)
+
+        t2 = time.time()
+        logger.info("serving %s in %.3f seconds", line, t2 - t1)
+        return content.encode('utf-8') if content else b''
+
+    def _handle_command(self, cmd: str, args: list[str]) -> str | None:
+        logger.debug(
+            "command received cmd_length=%d, args_count=%d", len(cmd), len(args)
+        )
+        try:
+            resource, filename = cmd.split('/')
+        except ValueError:
+            logger.error("cannot split %s", cmd)
+            return None
+
+        return self.generate(resource, filename, *args)
 
     def generate(self, resource: str, filename: str, *args: str) -> str | None:
         logger.info(

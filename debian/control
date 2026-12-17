@@ -14,7 +14,6 @@ Depends:
   adduser,
   python3-jinja2,
   python3-stevedore,
-  python3-twisted,
   python3-yaml,
   xivo-lib-python-python3,
   xivo-libdao-python3
