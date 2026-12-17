@@ -2,7 +2,9 @@
 # Copyright (C) 2016 Proformatique Inc.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
+from typing import Any
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from unittest.mock import sentinel as s
@@ -95,7 +97,7 @@ class TestPluginHandlerFactory(TestCase):
     def test_given_no_config_when_get_then_raise(self):
         resource = 'resource'
         filename = 'filename'
-        config = {'plugins': {}}
+        config: Any = {'plugins': {}}
         factory = PluginHandlerFactory(config, s.dependencies)
 
         assert_that(

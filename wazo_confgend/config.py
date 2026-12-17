@@ -1,6 +1,9 @@
 # Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
+
+from typing import Any
 
 from xivo.chain_map import ChainMap
 from xivo.config_helper import read_config_file_hierarchy
@@ -53,7 +56,7 @@ def load():
 
 
 def _get_reinterpreted_raw_values(config):
-    result = {}
+    result: dict[str, Any] = {}
 
     if config.get('listen_address') == '*':
         result = {'listen_address': ''}

@@ -1,10 +1,12 @@
 # Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 import random
 import tempfile
 import unittest
+from typing import Any
 from unittest.mock import Mock, call, patch
 
 from hamcrest import assert_that, calling, contains_exactly, equal_to, raises
@@ -102,7 +104,7 @@ class TestConfgen(unittest.TestCase):
 
 class TestConfgendFactory(unittest.TestCase):
     def setUp(self):
-        config = {
+        config: Any = {
             'plugins': {},
         }
         cachedir = tempfile.gettempdir()
@@ -110,7 +112,10 @@ class TestConfgendFactory(unittest.TestCase):
         self.factory = ConfgendFactory(cachedir, config)
         self.factory._handler_factory = self.handler_factory = Mock()
         self.handler = self.handler_factory.get.return_value
-        self.get_cached_content = self.factory._get_cached_content = Mock()
+        self.get_cached_content = Mock()
+        self.factory._get_cached_content = (  # type: ignore[method-assign]
+            self.get_cached_content
+        )
         self.cache = self.factory._cache = Mock()
 
         session_scope_patcher = patch('wazo_confgend.confgen.session_scope')

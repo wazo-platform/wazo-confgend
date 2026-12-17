@@ -1,6 +1,7 @@
 # Copyright 2017-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 import collections
 import configparser
@@ -21,7 +22,7 @@ class AsteriskFileGenerator:
         self._generate_file(file_, output, required_sections)
 
     def _generate_file(self, file_, output, required_sections=None):
-        section_names = set()
+        section_names: set[str] = set()
         writer = AsteriskFileWriter(output)
 
         if not file_:

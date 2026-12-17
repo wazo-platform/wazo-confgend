@@ -1,6 +1,7 @@
 # Copyright 2011-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from __future__ import annotations
 
 import os
 import textwrap
@@ -24,7 +25,7 @@ class TestExtensionsConf(unittest.TestCase):
 
     def setUp(self):
         self.hint_generator = Mock(HintGenerator)
-        self.tpl_mapping = {}
+        self.tpl_mapping: dict[str, str] = {}
         self.tpl_helper = TemplateHelper(DictLoader(self.tpl_mapping))
         self.extensionsconf = _ExtensionsConf(
             'etc/wazo-confgend/templates/contexts.conf',
