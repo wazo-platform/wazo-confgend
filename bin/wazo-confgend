@@ -2,7 +2,7 @@
 # Copyright 2016-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from wazo_confgend.bin.daemon import main
+from wazo_confgend.main import main
 
 if __name__ == '__main__':
     main()
